@@ -218,7 +218,8 @@ Demandé par l'utilisateur le 12 décembre 2026, à la lecture du guide d'instal
 - [x] Écran « Sauvegarde » : « Se connecter à Google Drive » sans rien à saisir, « Utiliser vos propres identifiants Google » ; Paramètres : « Clé Google Books personnelle » facultative, « Connecter OpenRouter » (`src/metadata/openRouterConnect.ts`, testé)
 - [x] Vérifié dans le navigateur de l'ordinateur, à la largeur d'un téléphone, avec des clés fictives : écran « Sauvegarde », Paramètres ; « Connecter OpenRouter » mène à la page d'inscription d'OpenRouter ; un retour avec un code faux, échangé auprès d'OpenRouter, ramène aux Paramètres avec « La connexion à OpenRouter n'a pu aboutir : recommencez. »
 - [x] Règles de confidentialité et guide d'installation mis à jour
-- [ ] Par l'utilisateur, une fois (`docs/RELAIS.md`) : compte Cloudflare, mise en ligne du relais et de son code secret, trois variables du dépôt GitHub
+- [x] Relais en ligne le 12 décembre 2026 (https://bibliotheque-relais.nicolas-inscriptions.workers.dev), code secret en place (Google accepte le client) ; variables `GOOGLE_CLIENT_ID` et `GOOGLE_RELAY_URL` du dépôt enregistrées
+- [ ] Variable `GOOGLE_BOOKS_KEY`, dès que la clé est limitée à l'adresse de l'application (le 12 décembre 2026, elle répondait encore à tout site)
 - [ ] Essai sur téléphone : connexion à Google Drive par le relais, sauvegarde le lendemain (jeton renouvelé), « Connecter OpenRouter », recherche Google Books avec la clé de l'application, invitation d'un lieu partagé ouverte par un proche
 
 ## Plus tard
