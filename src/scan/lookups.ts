@@ -1,3 +1,4 @@
+import { googleBooksKeyOf } from '../config';
 import { db, type LibraryDatabase } from '../db/db';
 import { newId } from '../db/ids';
 import type { BookMetadata, Cover, Id, MetadataProvider, PendingItem, ScanEntry } from '../db/schema';
@@ -105,7 +106,7 @@ export async function findMetadata(
   try {
     const metadata = await searchMetadata(isbn13, {
       sources: settings.sources,
-      googleBooksKey: settings.googleBooksKey,
+      googleBooksKey: googleBooksKeyOf(settings),
       onProgress: (partial) => {
         first ??= onFirst(partial);
       },

@@ -2,7 +2,8 @@ import { packForLink, unpackFromLink } from '../wishes/share';
 
 // Lot 13: the link the owner sends to the relatives they share a place with. It travels after the « # »,
 // never sent to the host, and holds what the guest's device needs to open the place: the Drive file,
-// and the Google client of the owner (a relative creates none), which only signs in to this app.
+// and the Google client of the owner (a relative creates none), which only signs in to this app. Since
+// lot 18, the app's own client: its secret stays in the relay, and the link carries none (s: '').
 // The same link serves every guest: only the people the owner added in Drive can open the file.
 
 export interface Invitation {
@@ -39,7 +40,7 @@ export async function decodeInvitation(payload: string): Promise<Invitation | un
     const packed = (await unpackFromLink(payload)) as Partial<Packed> | null;
     if (packed?.v !== VERSION || ![packed.f, packed.p, packed.o, packed.c, packed.s].every(isText)) return undefined;
     const { f = '', p = '', o = '', c = '', s = '' } = packed;
-    if (!f || !c || !s) return undefined;
+    if (!f || !c) return undefined;
     return { fileId: f, place: p, owner: o, clientId: c, clientSecret: s };
   } catch {
     return undefined;

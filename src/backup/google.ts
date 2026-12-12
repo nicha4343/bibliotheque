@@ -1,3 +1,4 @@
+import { builtIn } from '../config';
 import { db, type LibraryDatabase } from '../db/db';
 import type { BackupError, BackupState } from '../db/schema';
 
@@ -36,7 +37,10 @@ export async function updateBackupState(
   await database.backup.update('drive', changes);
 }
 
-/** The client created by the user; another client means another sign-in. */
+/**
+ * The client created by the user, or the app's (lot 18: secret '', kept by the relay); another client
+ * means another sign-in.
+ */
 export async function saveClient(clientId: string, clientSecret: string, database: LibraryDatabase = db): Promise<void> {
   const current = await getBackupState(database);
   if (current?.clientId === clientId && current.clientSecret === clientSecret) return;
@@ -61,7 +65,7 @@ const base64Url = (bytes: Uint8Array): string =>
 
 const randomString = (): string => base64Url(crypto.getRandomValues(new Uint8Array(32)));
 
-async function challengeOf(verifier: string): Promise<string> {
+export async function challengeOf(verifier: string): Promise<string> {
   return base64Url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
 }
 
@@ -106,6 +110,15 @@ export function goToGoogle(url: string, state: string, returnTo: string): void {
   window.location.assign(url);
 }
 
+/** Lot 18: the sign-in with the app's Google client, nothing to type. */
+export async function startAppSignIn(database: LibraryDatabase = db, returnTo = BACKUP_HASH): Promise<void> {
+  await saveClient(builtIn.googleClientId, '', database);
+  await startSignIn(database, returnTo);
+}
+
+/** The user's connection uses the app's Google client (lot 18), not one they created. */
+export const usesAppClient = (state: Pick<BackupState, 'clientSecret'> | undefined): boolean => Boolean(state && !state.clientSecret);
+
 /**
  * Leaves the app for Google's sign-in page; completeSignIn takes over on return, then shows the screen
  * given (the backup screen by default). Both permissions are asked at once: the backup and the shared
@@ -126,28 +139,38 @@ export interface TokenResponse {
   scope?: string;
 }
 
-/** A Google client created by a user: theirs, or that of the relative who shares a place with them. */
+/**
+ * A Google client: the app's (lot 18), whose secret only the relay knows (clientSecret ''), or one a
+ * user created (theirs, or that of the relative who shares a place with them), with its secret.
+ */
 export interface GoogleClient {
   clientId: string;
   clientSecret: string;
 }
 
+/**
+ * Asks Google for tokens: directly with the secret of a client the user created; through the relay
+ * (relay/worker.ts), which adds the secret, for the app's client.
+ */
 export async function requestToken(fields: Record<string, string>, state: GoogleClient): Promise<TokenResponse> {
+  const viaRelay = !state.clientSecret;
+  if (viaRelay && !builtIn.googleRelayUrl) throw new BackupFailure('refused');
   let response: Response;
   try {
-    response = await fetch(TOKEN_URL, {
+    response = await fetch(viaRelay ? `${builtIn.googleRelayUrl}/token` : TOKEN_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
         ...fields,
         client_id: state.clientId,
-        client_secret: state.clientSecret,
+        ...(viaRelay ? {} : { client_secret: state.clientSecret }),
       }),
     });
   } catch {
     throw new BackupFailure('offline');
   }
-  // invalid_grant (access revoked or expired), invalid_client (wrong secret).
+  // invalid_grant (access revoked or expired), invalid_client (wrong secret, or a client the relay
+  // does not serve).
   if (response.status === 400 || response.status === 401) throw new BackupFailure('refused');
   if (!response.ok) throw new BackupFailure('failed');
   return (await response.json()) as TokenResponse;

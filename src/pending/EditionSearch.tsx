@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import { MicIcon, SearchIcon } from '../components/icons';
 import { dictationSupported, useDictation, type DictationError } from '../components/useDictation';
+import { googleBooksKeyOf } from '../config';
 import { getSettings } from '../db/settings';
 import { searchEditions, type FoundEdition } from '../metadata/titleSearch';
 import { formatNumber, fr } from '../textes/fr';
@@ -40,7 +41,7 @@ export function EditionSearch({ onPick, onNothing }: EditionSearchProps) {
     if (!words) return;
     setStatus({ kind: 'searching' });
     const settings = await getSettings();
-    const { editions, unavailable } = await searchEditions(words, { sources: settings.sources, googleBooksKey: settings.googleBooksKey });
+    const { editions, unavailable } = await searchEditions(words, { sources: settings.sources, googleBooksKey: googleBooksKeyOf(settings) });
     if (editions.length > 0) setStatus({ kind: 'results', editions });
     else if (unavailable) setStatus({ kind: 'unavailable' });
     else setStatus({ kind: 'none', placed: onNothing(words) });

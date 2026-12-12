@@ -5,6 +5,7 @@ import { CoverImage } from '../components/CoverImage';
 import { EmptyState } from '../components/EmptyState';
 import { CheckIcon, ChevronRightIcon, PendingIcon, PinIcon, QuestionIcon, ReadTextIcon, TrashIcon } from '../components/icons';
 import { Screen } from '../components/Screen';
+import { googleBooksKeyOf } from '../config';
 import type { Id, PendingItem } from '../db/schema';
 import { DEFAULT_SETTINGS, getSettings } from '../db/settings';
 import { useLiveQuery } from '../db/useLiveQuery';
@@ -182,7 +183,7 @@ export function PendingScreen() {
                 place={places?.byShelfId.get(item.shelfId)?.label}
                 searching={searching.has(item.id)}
                 reading={awaitsReading(item, settings.openRouterKey)}
-                keyless={!settings.googleBooksKey.trim()}
+                keyless={!googleBooksKeyOf(settings)}
                 onRetry={() => void retry(item)}
                 onConfirm={() => void confirm(item)}
                 onPhotograph={() => {

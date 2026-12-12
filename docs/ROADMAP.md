@@ -211,6 +211,16 @@ Demandé par l'utilisateur le 12 décembre 2026 : un appui long sur un livre de 
 - [x] Vérifié dans le navigateur de l'ordinateur, à la largeur d'un téléphone : appui long simulé (sélection sans ouverture de la fiche, menu refusé), toucher simple, étiquette ajoutée puis annulée, deux ouvrages déplacés, suppression de deux exemplaires (un ouvrage parti, un conservé grâce à son autre exemplaire), tranches sélectionnées avec l'option d'ordre
 - [ ] Essai sur téléphone : appui long réel (Android), défilement de la liste sans sélection involontaire
 
+## Lot 18 — Plus aucune clé à créer pour les utilisateurs
+Demandé par l'utilisateur le 12 décembre 2026, à la lecture du guide d'installation de dix pages : « c'est bien trop complexe pour des gens hors IT ». Variante du relais choisie le même jour. Détail dans SPEC.md, « Relais de connexion et clés de l'application ».
+- [x] Relais de connexion à Google (`relay/worker.ts`, Cloudflare Workers) : ajoute le code secret, n'accepte que les pages et le client de l'application. Testé (`relay/worker.test.ts`)
+- [x] Clés de l'application données à la construction (`src/config.ts`, variables du dépôt, `deploy.yml`) ; client sans code secret par le relais, client personnel comme avant (`src/backup/google.ts`) ; invitation sans code secret. Testé (`src/backup/relay.test.ts`, `sharing.test.ts`)
+- [x] Écran « Sauvegarde » : « Se connecter à Google Drive » sans rien à saisir, « Utiliser vos propres identifiants Google » ; Paramètres : « Clé Google Books personnelle » facultative, « Connecter OpenRouter » (`src/metadata/openRouterConnect.ts`, testé)
+- [x] Vérifié dans le navigateur de l'ordinateur, à la largeur d'un téléphone, avec des clés fictives : écran « Sauvegarde », Paramètres ; « Connecter OpenRouter » mène à la page d'inscription d'OpenRouter ; un retour avec un code faux, échangé auprès d'OpenRouter, ramène aux Paramètres avec « La connexion à OpenRouter n'a pu aboutir : recommencez. »
+- [x] Règles de confidentialité et guide d'installation mis à jour
+- [ ] Par l'utilisateur, une fois (`docs/RELAIS.md`) : compte Cloudflare, mise en ligne du relais et de son code secret, trois variables du dépôt GitHub
+- [ ] Essai sur téléphone : connexion à Google Drive par le relais, sauvegarde le lendemain (jeton renouvelé), « Connecter OpenRouter », recherche Google Books avec la clé de l'application, invitation d'un lieu partagé ouverte par un proche
+
 ## Plus tard
 - Synchronisation entre appareils (piste : Google Drive ; même mécanisme que l'écriture à plusieurs dans un lieu partagé)
 - Photographie d'une étagère entière : lecture des tranches par IA

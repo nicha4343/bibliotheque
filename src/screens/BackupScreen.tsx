@@ -6,14 +6,17 @@ import {
   getBackupState,
   redirectUri,
   saveClient,
+  startAppSignIn,
   startSignIn,
   updateBackupState,
+  usesAppClient,
   type SignInResult,
 } from '../backup/google';
 import { ConfirmSheet } from '../components/ConfirmSheet';
 import { ChevronLeftIcon, CloseIcon, DownloadIcon, UploadIcon } from '../components/icons';
 import { Screen } from '../components/Screen';
 import { SwitchRow } from '../components/SwitchRow';
+import { hasAppGoogleClient } from '../config';
 import { db } from '../db/db';
 import type { BackupError, BackupState } from '../db/schema';
 import { useLiveQuery } from '../db/useLiveQuery';
@@ -62,8 +65,9 @@ export function BackupScreen() {
     const result = takeSignInResult();
     if (!result) return;
     setMessage(fr.backup.connecting);
-    void result.then((value) => {
-      setMessage(SIGN_IN_TEXTS[value]);
+    void result.then(async (value) => {
+      const appClient = usesAppClient(await getBackupState());
+      setMessage(value === 'failed' && appClient ? fr.backup.signInFailedApp : SIGN_IN_TEXTS[value]);
     });
   }, []);
 
@@ -128,17 +132,33 @@ export function BackupScreen() {
         {message}
       </p>
 
-      {!state || editingClient ? (
+      {(!state && !hasAppGoogleClient()) || editingClient ? (
         <ClientForm
           state={state}
           onCancel={
-            state
+            state || hasAppGoogleClient()
               ? () => {
                   setEditingClient(false);
                 }
               : undefined
           }
         />
+      ) : !state ? (
+        <div class="backup__actions">
+          <p class="field__hint">{fr.backup.appConnectHint}</p>
+          <button type="button" class="button button--primary button--large" onClick={() => void startAppSignIn()}>
+            {fr.backup.connect}
+          </button>
+          <button
+            type="button"
+            class="button button--secondary button--large"
+            onClick={() => {
+              setEditingClient(true);
+            }}
+          >
+            {fr.backup.ownClient}
+          </button>
+        </div>
       ) : connected ? (
         <>
           <section class="section" aria-labelledby="backup-status-title">
@@ -212,7 +232,7 @@ export function BackupScreen() {
               setEditingClient(true);
             }}
           >
-            {fr.backup.editClient}
+            {usesAppClient(state) ? fr.backup.ownClient : fr.backup.editClient}
           </button>
         </div>
       )}
@@ -250,10 +270,14 @@ export function BackupScreen() {
   );
 }
 
-/** The Google client created by the user; saving it leads to Google's sign-in page. */
+/**
+ * The Google client created by the user; saving it leads to Google's sign-in page. Lot 18: hardly
+ * needed any more, the app having its own client.
+ */
 function ClientForm({ state, onCancel }: { state: BackupState | undefined; onCancel: (() => void) | undefined }) {
-  const [clientId, setClientId] = useState(state?.clientId ?? '');
-  const [secret, setSecret] = useState(state?.clientSecret ?? '');
+  const own = state && !usesAppClient(state) ? state : undefined;
+  const [clientId, setClientId] = useState(own?.clientId ?? '');
+  const [secret, setSecret] = useState(own?.clientSecret ?? '');
   const [submitted, setSubmitted] = useState(false);
   const idInvalid = !clientId.trim().endsWith(CLIENT_ID_END);
   const secretMissing = !secret.trim();
@@ -318,6 +342,11 @@ function ClientForm({ state, onCancel }: { state: BackupState | undefined; onCan
         <button type="submit" class="button button--primary button--large">
           {fr.backup.connect}
         </button>
+        {hasAppGoogleClient() && (
+          <button type="button" class="button button--secondary button--large" onClick={() => void startAppSignIn()}>
+            {fr.backup.appClient}
+          </button>
+        )}
         {onCancel && (
           <button type="button" class="button button--secondary button--large" onClick={onCancel}>
             {fr.common.cancel}

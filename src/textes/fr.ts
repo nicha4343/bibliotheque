@@ -953,6 +953,10 @@ export const fr = {
     rowReconnect: 'Google refuse l’accès : reconnectez-vous',
     intro:
       'Votre bibliothèque, ses photographies et ses citations sont copiées sur votre Google Drive, dans un dossier réservé à l’application et invisible dans Drive. Vous pourrez les restaurer sur un autre téléphone.',
+    appConnectHint:
+      'Touchez le bouton, choisissez votre compte Google, puis cochez les deux cases proposées par Google : il n’y a rien à saisir.',
+    ownClient: 'Utiliser vos propres identifiants Google',
+    appClient: 'Revenir aux identifiants de l’application',
     clientTitle: 'Identifiants Google',
     clientIntro:
       'Créés dans la console Google Cloud, selon les explications qui vous ont été fournies. Ils demeurent sur ce téléphone.',
@@ -968,6 +972,7 @@ export const fr = {
     connected: 'Google Drive est connecté : première sauvegarde en cours.',
     cancelled: 'Connexion annulée.',
     signInFailed: 'La connexion n’a pu aboutir. Vérifiez l’identifiant et le code secret, puis recommencez.',
+    signInFailedApp: 'La connexion n’a pu aboutir. Vérifiez la connexion au réseau, puis recommencez.',
     missingScope: 'L’accès à Google Drive n’a pas été accordé : recommencez en cochant les cases proposées par Google.',
     status: 'État',
     auto: 'Sauvegarde automatique',
@@ -1172,6 +1177,10 @@ export const fr = {
     keyLabel: 'Clé Google Books',
     keyDetail:
       'Indispensable : sans clé, Google Books ne répond plus du tout, alors qu’il est souvent seul à connaître les parutions récentes des petits éditeurs. Votre clé, gratuite, demeure sur cet appareil.',
+    keyLabelOwn: 'Clé Google Books personnelle',
+    keyDetailOwn:
+      'Facultative : l’application interroge Google Books avec sa propre clé, commune à tous ses utilisateurs. Saisissez la vôtre seulement si Google Books cesse de répondre avant la fin de la journée.',
+    keyRemovedOwn: 'Clé supprimée : Google Books est interrogé avec la clé de l’application.',
     keySave: 'Enregistrer',
     keyChecking: 'Vérification auprès de Google Books…',
     keyValid: 'Clé enregistrée : Google Books l’accepte.',
@@ -1181,8 +1190,14 @@ export const fr = {
     openRouterSection: 'Lecture des couvertures',
     openRouterLabel: 'Clé OpenRouter',
     openRouterDetail:
-      'Les couvertures photographiées des ouvrages à compléter sont lues par un modèle gratuit d’OpenRouter : titre, auteur, éditeur ; cinquante lectures par jour au plus. Seules les photographies sont envoyées ; les fournisseurs des modèles gratuits peuvent les conserver. Créez un compte et une clé gratuits sur OpenRouter, puis collez la clé ici.',
-    openRouterCreate: 'Créer une clé sur OpenRouter',
+      'Les couvertures photographiées des ouvrages à compléter sont lues par un modèle gratuit d’OpenRouter : titre, auteur, éditeur ; cinquante lectures par jour au plus. Seules les photographies sont envoyées ; les fournisseurs des modèles gratuits peuvent les conserver.',
+    openRouterConnect: 'Connecter OpenRouter',
+    openRouterConnectHint:
+      'Créez un compte gratuit ou connectez-vous, puis acceptez : la clé arrive d’elle-même. Autorisez ensuite les modèles gratuits dans les paramètres de confidentialité d’OpenRouter.',
+    openRouterPrivacy: 'Ouvrir les paramètres de confidentialité d’OpenRouter',
+    openRouterConnecting: 'Connexion à OpenRouter…',
+    openRouterOffline: 'OpenRouter n’a pu être joint : vérifiez la connexion au réseau, puis recommencez.',
+    openRouterFailed: 'La connexion à OpenRouter n’a pu aboutir : recommencez.',
     openRouterValid: 'Clé enregistrée : OpenRouter l’accepte. Les couvertures photographiées vont être lues.',
     openRouterRefused: 'Clé enregistrée, mais OpenRouter la refuse : vérifiez-la.',
     openRouterUnverified: 'Clé enregistrée. OpenRouter n’a pu être joint pour la vérifier.',

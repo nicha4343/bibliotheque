@@ -205,6 +205,11 @@ describe('invitation', () => {
     expect(await decodeInvitation(payload)).toEqual(invitation);
   });
 
+  it('ne porte aucun code secret avec le client de l’application (lot 18)', async () => {
+    const payload = await encodeInvitation({ ...invitation, clientSecret: '' });
+    expect(await decodeInvitation(payload)).toEqual({ ...invitation, clientSecret: '' });
+  });
+
   it('refuse un lien tronqué', async () => {
     const payload = await encodeInvitation(invitation);
     expect(await decodeInvitation(payload.slice(0, 20))).toBeUndefined();

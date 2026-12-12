@@ -4,6 +4,7 @@ import { EnrichmentStatus } from '../components/EnrichmentStatus';
 import { ChevronRightIcon, DownloadIcon } from '../components/icons';
 import { Screen } from '../components/Screen';
 import { SwitchRow } from '../components/SwitchRow';
+import { builtIn } from '../config';
 import { booksWithoutCover, enrichBooks, useEnrichment } from '../csv/enrich';
 import { downloadText, exportLibrary, isoDate } from '../csv/export';
 import { db } from '../db/db';
@@ -13,6 +14,7 @@ import { getStorageProtection, type StorageProtection } from '../db/storage';
 import { useLiveQuery } from '../db/useLiveQuery';
 import { disableLoanNotifications, enableLoanNotifications } from '../loans/reminders';
 import { checkOpenRouterKey } from '../metadata/openRouter';
+import { startOpenRouterConnection, takeOpenRouterConnection } from '../metadata/openRouterConnect';
 import { checkGoogleBooksKey } from '../metadata/googleBooksKey';
 import { retryAllUnknown } from '../pending/pending';
 import { LIST_TABS, routeHref } from '../router';
@@ -71,8 +73,12 @@ const SOURCES: { provider: MetadataProvider; detail: string }[] = [
 
 const KEY_CHECKS = { valid: fr.settings.keyValid, refused: fr.settings.keyRefused, unverified: fr.settings.keyUnverified };
 
-/** « Clé Google Books »: checked once when saved, then the unknown ISBNs are searched again. */
+/**
+ * « Clé Google Books »: checked once when saved, then the unknown ISBNs are searched again. Lot 18:
+ * optional when the app has its own key.
+ */
 function GoogleBooksKeyField({ saved }: { saved: string }) {
+  const appKey = builtIn.googleBooksKey !== '';
   const [draft, setDraft] = useState(saved);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -88,7 +94,7 @@ function GoogleBooksKeyField({ saved }: { saved: string }) {
     try {
       await updateSettings({ googleBooksKey: key });
       if (!key) {
-        setMessage(fr.settings.keyRemoved);
+        setMessage(appKey ? fr.settings.keyRemovedOwn : fr.settings.keyRemoved);
         return;
       }
       setMessage(fr.settings.keyChecking);
@@ -108,10 +114,10 @@ function GoogleBooksKeyField({ saved }: { saved: string }) {
   return (
     <form class="setting setting--stacked" onSubmit={(event) => void submit(event)}>
       <label class="setting__label" for="google-books-key">
-        {fr.settings.keyLabel}
+        {appKey ? fr.settings.keyLabelOwn : fr.settings.keyLabel}
       </label>
       <p class="setting__detail" id="google-books-key-detail">
-        {fr.settings.keyDetail}
+        {appKey ? fr.settings.keyDetailOwn : fr.settings.keyDetail}
       </p>
       <div class="inline-form">
         <input
@@ -141,10 +147,13 @@ function GoogleBooksKeyField({ saved }: { saved: string }) {
 
 const OPEN_ROUTER_CHECKS = { valid: fr.settings.openRouterValid, refused: fr.settings.openRouterRefused, unverified: fr.settings.openRouterUnverified };
 
-/** Where the user creates a free key (lot 6). */
-const OPEN_ROUTER_KEYS = 'https://openrouter.ai/settings/keys';
+/** Where free models are allowed (lot 6). */
+const OPEN_ROUTER_PRIVACY = 'https://openrouter.ai/settings/privacy';
 
-/** « Clé OpenRouter » (lot 6): checked once when saved; the covers photographed are then read. */
+/**
+ * « Clé OpenRouter » (lot 6): checked once when saved; the covers photographed are then read. Lot 18:
+ * « Connecter OpenRouter » fetches the key of the user's account, nothing to copy.
+ */
 function OpenRouterKeyField({ saved }: { saved: string }) {
   const [draft, setDraft] = useState(saved);
   const [message, setMessage] = useState('');
@@ -153,6 +162,18 @@ function OpenRouterKeyField({ saved }: { saved: string }) {
   useEffect(() => {
     setDraft(saved);
   }, [saved]);
+
+  // Return from OpenRouter's page.
+  useEffect(() => {
+    const connection = takeOpenRouterConnection();
+    if (!connection) return;
+    setMessage(fr.settings.openRouterConnecting);
+    void connection.then(async (result) => {
+      if (result === 'offline') setMessage(fr.settings.openRouterOffline);
+      else if (result === 'failed') setMessage(fr.settings.openRouterFailed);
+      else setMessage(OPEN_ROUTER_CHECKS[await checkOpenRouterKey((await getSettings()).openRouterKey)]);
+    });
+  }, []);
 
   const submit = async (event: Event) => {
     event.preventDefault();
@@ -177,11 +198,21 @@ function OpenRouterKeyField({ saved }: { saved: string }) {
         {fr.settings.openRouterLabel}
       </label>
       <p class="setting__detail" id="open-router-key-detail">
-        {fr.settings.openRouterDetail}{' '}
-        <a href={OPEN_ROUTER_KEYS} target="_blank" rel="noopener noreferrer">
-          {fr.settings.openRouterCreate}
-        </a>
+        {fr.settings.openRouterDetail}
       </p>
+      {!saved && (
+        <>
+          <button type="button" class="button button--primary button--large" onClick={() => void startOpenRouterConnection()}>
+            {fr.settings.openRouterConnect}
+          </button>
+          <p class="setting__detail">
+            {fr.settings.openRouterConnectHint}{' '}
+            <a href={OPEN_ROUTER_PRIVACY} target="_blank" rel="noopener noreferrer">
+              {fr.settings.openRouterPrivacy}
+            </a>
+          </p>
+        </>
+      )}
       <div class="inline-form">
         <input
           id="open-router-key"

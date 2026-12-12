@@ -23,9 +23,9 @@ a { color: #0f766e; }
 <main>
 <a class="back" href="./">‹ Ma bibliothèque</a>
 <h1>Règles de confidentialité</h1>
-<p class="date">Dernière mise à jour : 1er novembre 2026</p>
+<p class="date">Dernière mise à jour : 12 décembre 2026</p>
 
-<p>« Ma bibliothèque » est une application personnelle de catalogue d’ouvrages, publiée à l’adresse <a href="https://nicha4343.github.io/bibliotheque/">https://nicha4343.github.io/bibliotheque/</a>. Elle ne comporte ni compte, ni publicité, ni mesure d’audience, et ne dispose d’aucun serveur.</p>
+<p>« Ma bibliothèque » est une application personnelle de catalogue d’ouvrages, publiée à l’adresse <a href="https://nicha4343.github.io/bibliotheque/">https://nicha4343.github.io/bibliotheque/</a>. Elle ne comporte ni compte, ni publicité, ni mesure d’audience, et ne dispose d’aucun serveur de données : seul un relais de connexion à Google, décrit ci-dessous, intervient dans la sauvegarde.</p>
 
 <h2>Données conservées sur votre appareil</h2>
 <p>Vos pièces, étagères, notices, exemplaires, notes, avis, étiquettes, citations et photographies sont enregistrés dans le navigateur de votre téléphone. Ils ne sont transmis à personne, hormis dans les deux cas décrits ci-dessous.</p>
@@ -39,7 +39,8 @@ a { color: #0f766e; }
 <li>elle n’a accès à aucun autre fichier de votre Google Drive ;</li>
 <li>elle y dépose une copie de votre bibliothèque et de vos photographies, transmise uniquement à Google, pour votre seul usage ;</li>
 <li>elle ne lit ce dossier que pour restaurer une sauvegarde à votre demande ;</li>
-<li>les jetons d’accès fournis par Google demeurent sur votre appareil.</li>
+<li>pour obtenir ou renouveler cet accès, la demande passe par un relais hébergé chez Cloudflare, qui y ajoute le code secret de l’application et la transmet à Google ; ce relais ne conserve rien et ne voit aucune donnée de votre bibliothèque ;</li>
+
 </ul>
 <p>L’utilisation des informations reçues des API Google respecte le <a href="https://developers.google.com/terms/api-services-user-data-policy">Règlement sur les données utilisateur des services d’API Google</a>, y compris les exigences d’utilisation limitée. Ces informations ne sont ni vendues, ni communiquées à des tiers, ni employées à d’autres fins que la sauvegarde et la restauration de votre bibliothèque.</p>
 <p>Vous pouvez retirer cette autorisation à tout moment, depuis l’application (« Déconnecter Google Drive ») ou depuis votre compte Google : <a href="https://myaccount.google.com/permissions">https://myaccount.google.com/permissions</a>.</p>

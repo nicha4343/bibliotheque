@@ -403,6 +403,7 @@ export interface SharedPlace {
   name: string;
   /** Name of the owner, who invited the person. */
   owner: string;
+  /** The owner's Google client; its secret is '' for the app's client (lot 18), kept by the relay. */
   clientId: string;
   clientSecret: string;
   refreshToken?: string;
@@ -432,9 +433,9 @@ export interface SharedPhoto {
 }
 
 /**
- * Sauvegarde automatique sur Google Drive (lot 2). The client and its secret are created by the user
- * in the Google Cloud console and typed in the app: kept on the device only, never in the repository.
- * Not part of the backup itself.
+ * Sauvegarde automatique sur Google Drive (lot 2). The app's Google client (lot 18), whose secret only
+ * the relay knows (clientSecret ''), or a client the user created in the Google Cloud console and typed
+ * in the app, kept on the device only. Not part of the backup itself.
  */
 export interface BackupState {
   id: 'drive';

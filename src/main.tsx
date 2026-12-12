@@ -15,6 +15,7 @@ import { takeGoogleReturn } from './backup/google';
 import { requestPersistentStorage } from './db/storage';
 import { startHistoryTracking } from './router';
 import { refreshLoanNotifications } from './loans/reminders';
+import { takeOpenRouterReturn } from './metadata/openRouterConnect';
 import { startPendingRetries } from './pending/autoRetry';
 import { startCoverReading } from './pending/coverReading';
 import { unlockAudio } from './scan/feedback';
@@ -26,6 +27,8 @@ void requestPersistentStorage();
 // Before the first rendering: a return from Google's page leads to the backup screen, to the sharing of a
 // place, or to a place shared with the user (lot 13).
 const googleReturn = takeGoogleReturn();
+// Lot 18: a return from OpenRouter's page (« Connecter OpenRouter ») leads to the Paramètres.
+takeOpenRouterReturn();
 startBackups(googleReturn);
 startSharing(googleReturn);
 // Codes read offline or before the app was closed are searched again.

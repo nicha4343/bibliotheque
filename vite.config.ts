@@ -114,7 +114,7 @@ export default defineConfig({
     }),
   ],
   test: {
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'relay/**/*.test.ts'],
     setupFiles: ['src/test-setup.ts'],
     environment: 'node',
   },

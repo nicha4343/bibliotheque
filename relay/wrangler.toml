@@ -1,0 +1,10 @@
+# Relay of the Google sign-in (lot 18). Deployment: docs/RELAIS.md.
+name = "bibliotheque-relais"
+main = "worker.ts"
+compatibility_date = "2026-12-01"
+
+[vars]
+# The app's Google client (public) and the pages allowed to call the relay.
+# GOOGLE_CLIENT_SECRET is set apart: npx wrangler secret put GOOGLE_CLIENT_SECRET
+GOOGLE_CLIENT_ID = ""
+ALLOWED_ORIGINS = "https://nicha4343.github.io,http://localhost:5173,http://localhost:4173"
