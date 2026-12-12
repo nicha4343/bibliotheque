@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { BackAnchor } from '../components/BackLink';
 import { ConfirmSheet } from '../components/ConfirmSheet';
-import { MoveIcon, PencilIcon, PlusIcon, QrIcon, ShareIcon, TrashIcon, WarningIcon } from '../components/icons';
+import { DangerSheet } from '../components/DangerSheet';
+import { MoveIcon, PencilIcon, PlusIcon, QrIcon, ShareIcon, TrashIcon } from '../components/icons';
 import { Screen } from '../components/Screen';
 import { Sheet } from '../components/Sheet';
 import { db } from '../db/db';
@@ -392,7 +393,6 @@ interface DeleteSheetProps {
  * for a shelf (or a room, with several places) the offer to move it instead.
  */
 function DeleteSheet({ target, contents, severalSites, onConfirm, onMove, onClose }: DeleteSheetProps) {
-  const [understood, setUnderstood] = useState(false);
   const name = nameOf(target);
   if (isEmptyPlace(contents)) {
     const { title, text } = DELETE_TEXTS[target.kind];
@@ -416,21 +416,14 @@ function DeleteSheet({ target, contents, severalSites, onConfirm, onMove, onClos
     target.kind === 'site' ? texts.keepSite : movable?.kind === 'room' ? texts.keepRoom : movable ? texts.keepShelf : undefined;
 
   return (
-    <Sheet title={texts.title[target.kind]} onClose={onClose}>
-      <div class="danger-box">
-        <p class="danger-box__headline">
-          <WarningIcon size={24} />
-          <span>{texts.headline(texts.place[target.kind](name), copies > 0 ? texts.copies(copies) : texts.waiting(waiting))}</span>
-        </p>
-        <p class="danger-box__final">{texts.final(copies > 0 ? copies : waiting)}</p>
-        {details.length > 0 && (
-          <ul class="danger-box__list">
-            {details.map((detail) => (
-              <li key={detail}>{detail}</li>
-            ))}
-          </ul>
-        )}
-      </div>
+    <DangerSheet
+      title={texts.title[target.kind]}
+      headline={texts.headline(texts.place[target.kind](name), copies > 0 ? texts.copies(copies) : texts.waiting(waiting))}
+      final={texts.final(copies > 0 ? copies : waiting)}
+      details={details}
+      onConfirm={onConfirm}
+      onClose={onClose}
+    >
       {keep && <p class="sheet__hint">{keep}</p>}
       {movable && (
         <button
@@ -444,27 +437,7 @@ function DeleteSheet({ target, contents, severalSites, onConfirm, onMove, onClos
           {fr.move.rather[movable.kind]}
         </button>
       )}
-      <label class="danger-check">
-        <input
-          type="checkbox"
-          class="danger-check__box"
-          checked={understood}
-          onChange={(event) => {
-            setUnderstood(event.currentTarget.checked);
-          }}
-        />
-        {texts.understood}
-      </label>
-      <div class="sheet__actions">
-        <button type="button" class="button button--danger-solid button--large" disabled={!understood} onClick={onConfirm}>
-          <TrashIcon size={18} />
-          {texts.confirm}
-        </button>
-        <button type="button" class="button button--secondary button--large" onClick={onClose}>
-          {fr.common.cancel}
-        </button>
-      </div>
-    </Sheet>
+    </DangerSheet>
   );
 }
 

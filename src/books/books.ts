@@ -1,6 +1,7 @@
 import { db, type LibraryDatabase } from '../db/db';
 import { newId } from '../db/ids';
-import type { Book, Cover, CoverProvider, Id } from '../db/schema';
+import type { Book, Copy, Cover, CoverProvider, Id } from '../db/schema';
+import { isActive } from '../loans/dates';
 import { deleteLoansOf } from '../loans/loans';
 import { bookshopCandidates, type CoverCandidate, type FoundCover } from '../metadata/covers';
 import { openLibraryCoverUrl } from '../metadata/sources';
@@ -97,6 +98,16 @@ export async function moveCopy(copyId: Id, shelfId: Id, database: LibraryDatabas
   });
 }
 
+/** moveCopy for several copies (a selection on a shelf); returns how many changed shelf. */
+export async function moveCopies(copyIds: readonly Id[], shelfId: Id, database: LibraryDatabase = db): Promise<number> {
+  return database.transaction('rw', database.copies, async () => {
+    const copies = (await database.copies.bulkGet([...copyIds])).filter((copy) => copy !== undefined);
+    const moving = copies.filter((copy) => copy.shelfId !== shelfId);
+    for (const copy of moving) await moveCopy(copy.id, shelfId, database);
+    return moving.length;
+  });
+}
+
 /** Removes one copy and its loans; the last one goes only with its notice (deleteBook). */
 export async function removeCopy(copyId: Id, database: LibraryDatabase = db): Promise<boolean> {
   return database.transaction('rw', database.copies, database.loans, async () => {
@@ -112,6 +123,56 @@ export async function removeCopy(copyId: Id, database: LibraryDatabase = db): Pr
 /** « Supprimer de ma bibliothèque »: the notice, its copies and their loans, its cover, its reading and its quotes. */
 export async function deleteBook(bookId: Id, database: LibraryDatabase = db): Promise<void> {
   await deleteBooks([bookId], database);
+}
+
+/** Of the notices of these copies, those with no copy anywhere else: deleting the copies deletes them. */
+export async function leavingBooks(copies: readonly Copy[], database: LibraryDatabase = db): Promise<Set<Id>> {
+  const here = new Set(copies.map((copy) => copy.id));
+  const leaving = new Set(copies.map((copy) => copy.bookId));
+  const all = await database.copies.where('bookId').anyOf([...leaving]).toArray();
+  for (const copy of all) if (!here.has(copy.id)) leaving.delete(copy.bookId);
+  return leaving;
+}
+
+/** What deleting copies takes with it, told before. */
+export interface CopiesContents {
+  copies: number;
+  /** Notices whose every copy is among them: they leave the library. */
+  books: number;
+  /** Notices that keep a copy elsewhere. */
+  kept: number;
+  /** Copies lent at the moment: their loans go with them. */
+  lent: number;
+}
+
+export async function copiesContents(copyIds: readonly Id[], database: LibraryDatabase = db): Promise<CopiesContents> {
+  return database.transaction('r', database.copies, database.loans, async () => {
+    const copies = (await database.copies.bulkGet([...copyIds])).filter((copy) => copy !== undefined);
+    const leaving = await leavingBooks(copies, database);
+    const loans = await database.loans.where('copyId').anyOf(copies.map((copy) => copy.id)).toArray();
+    return {
+      copies: copies.length,
+      books: leaving.size,
+      kept: new Set(copies.map((copy) => copy.bookId)).size - leaving.size,
+      lent: new Set(loans.filter(isActive).map((loan) => loan.copyId)).size,
+    };
+  });
+}
+
+/**
+ * Removes copies and their loans (a selection on a shelf, a shelf being deleted); a notice whose every
+ * copy is among them leaves the library (deleteBooks).
+ */
+export async function deleteCopies(copyIds: readonly Id[], database: LibraryDatabase = db): Promise<void> {
+  const tables = [database.books, database.readings, database.copies, database.loans, database.quotes, database.blobs];
+  await database.transaction('rw', tables, async () => {
+    const copies = (await database.copies.bulkGet([...copyIds])).filter((copy) => copy !== undefined);
+    const leaving = await leavingBooks(copies, database);
+    await deleteBooks([...leaving], database);
+    const others = copies.filter((copy) => !leaving.has(copy.bookId)).map((copy) => copy.id);
+    await deleteLoansOf(others, database);
+    await database.copies.bulkDelete(others);
+  });
 }
 
 /** deleteBook for many notices at once: those of a full place, room or shelf being deleted. */

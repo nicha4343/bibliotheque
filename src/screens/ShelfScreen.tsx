@@ -2,6 +2,8 @@ import type { RefObject } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { CoverImage, hash, placeholderColour } from '../components/CoverImage';
 import { EmptyState } from '../components/EmptyState';
+import { copiesContents, deleteCopies, moveCopies, type CopiesContents } from '../books/books';
+import { tagBooks, untagBooks } from '../books/tags';
 import { CheckIcon, ChevronLeftIcon, MoveIcon, QrIcon, ScanIcon, SearchIcon, ShelfIcon } from '../components/icons';
 import { db } from '../db/db';
 import type { Book, CheckAnswer, Copy, Id, Settings, Shelf, ShelfCheck } from '../db/schema';
@@ -12,9 +14,11 @@ import { MoveShelfSheet } from '../places/MoveSheet';
 import { loadPlaces, roomWithSite, type PlaceIndex } from '../places/places';
 import { navigate, routeHref } from '../router';
 import { LocationPicker } from '../scan/LocationPicker';
+import { vibrate } from '../scan/feedback';
 import { getActiveSession, setSessionShelf, startSession } from '../scan/session';
 import { answerCheck, dismissCheck, latestCheck } from '../shelves/check';
 import { rankOf, sortByPosition } from '../shelves/order';
+import { DeleteSelectionSheet, SelectionBar, TagSelectionSheet, useLongPress } from '../shelves/selection';
 import { formatDateTime, fr } from '../textes/fr';
 
 const isDefined = <T,>(value: T | undefined): value is T => value !== undefined;
@@ -61,14 +65,60 @@ async function scanOn(shelfId: Id): Promise<void> {
   navigate('scan');
 }
 
-/** Screen 8: the books of a shelf, in their order when it is remembered; « Où se trouve … ? »; checking. */
+/** What the shelf screen shows over its content: moving the shelf, or an action on the books selected. */
+type Dialog = { kind: 'moveShelf' } | { kind: 'tag' } | { kind: 'moveBooks' } | { kind: 'delete'; contents: CopiesContents };
+
+interface Message {
+  text: string;
+  undo?: () => void;
+}
+
+/**
+ * Screen 8: the books of a shelf, in their order when it is remembered; « Où se trouve … ? »; checking.
+ * Lot 17: a long press on a book (or « Sélectionner ») selects it; a simple touch then selects others,
+ * to tag, move or delete them together.
+ */
 export function ShelfScreen({ shelfRef, copyId }: { shelfRef: string; copyId: string | undefined }) {
   const data = useLiveQuery<ShelfData | undefined>(() => loadShelf(shelfRef, copyId), [shelfRef, copyId], undefined);
   const highlightRef = useRef<HTMLAnchorElement>(null);
-  const [moving, setMoving] = useState(false);
-  const [movedMessage, setMovedMessage] = useState<string>();
+  const [dialog, setDialog] = useState<Dialog>();
+  const [message, setMessage] = useState<Message>();
+  const [selected, setSelected] = useState<ReadonlySet<Id>>(new Set());
+  // Opened by « Sélectionner »: stays open with nothing selected. Opened by a long press: deselecting
+  // the last book closes it.
+  const [selectMode, setSelectMode] = useState(false);
+  const selecting = selectMode || selected.size > 0;
   const shelf = data?.shelf;
   const place = shelf ? data.places.byShelfId.get(shelf.id) : undefined;
+
+  const quitSelection = () => {
+    setSelectMode(false);
+    setSelected(new Set());
+  };
+
+  const longPress = useLongPress((id) => {
+    if (data?.settings.scanVibration) vibrate();
+    setMessage(undefined);
+    setSelected((current) => new Set([...current, id]));
+  });
+
+  const toggle = (id: Id) => {
+    if (longPress.swallowClick()) return;
+    setSelected((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  // Another shelf: nothing selected there.
+  useEffect(() => {
+    setSelectMode(false);
+    setSelected(new Set());
+    setDialog(undefined);
+    setMessage(undefined);
+  }, [shelfRef]);
 
   const loaded = Boolean(data);
   useEffect(() => {
@@ -119,12 +169,50 @@ export function ShelfScreen({ shelfRef, copyId }: { shelfRef: string; copyId: st
   // A check quit before any read is simply started again.
   const openCheck = check && check.endedAt === undefined && check.reads.length > 0 ? check : undefined;
 
+  // The books selected, in their order on the shelf (one gone meanwhile is left out).
+  const chosen = sorted.filter((copy) => selected.has(copy.id));
+  const chosenIds = chosen.map((copy) => copy.id);
+  const chosenBooks = [...new Set(chosen.map((copy) => copy.bookId))];
+  const selection: SpineSelection = { selecting, selected, longPress, toggle };
+
+  const applyTag = async (tag: string) => {
+    setDialog(undefined);
+    const tagged = await tagBooks(chosenBooks, tag);
+    quitSelection();
+    const undo = () => {
+      void untagBooks(tagged, tag).then(() => {
+        setMessage({ text: fr.selection.untagged(tag) });
+      });
+    };
+    setMessage({ text: fr.selection.tagged(tag, tagged.length), undo: tagged.length > 0 ? undo : undefined });
+  };
+
+  const moveBooks = async (target: Shelf) => {
+    setDialog(undefined);
+    const moved = await moveCopies(chosenIds, target.id);
+    quitSelection();
+    // The shelf may have been created in the picker: the places are read again.
+    const label = (await loadPlaces()).byShelfId.get(target.id)?.label ?? target.name;
+    setMessage({ text: fr.selection.moved(moved, label) });
+  };
+
+  const askDelete = async () => {
+    setDialog({ kind: 'delete', contents: await copiesContents(chosenIds) });
+  };
+
+  const removeBooks = async () => {
+    setDialog(undefined);
+    await deleteCopies(chosenIds);
+    quitSelection();
+    setMessage({ text: fr.selection.deleted(chosenIds.length) });
+  };
+
   return (
     <main class="screen">
       <div class="screen__inner">
         <div class="back-bar">{back}</div>
 
-        {pointed && pointedBook && (
+        {pointed && pointedBook && !selecting && (
           <Where copy={pointed} book={pointedBook} shelfId={shelf.id} places={data.places} rank={ordered ? ranks.get(pointed.id) : undefined} ordered={ordered} />
         )}
 
@@ -136,8 +224,13 @@ export function ShelfScreen({ shelfRef, copyId }: { shelfRef: string; copyId: st
             {present.length > 1 && ` · ${ordered ? fr.shelf.inOrder : fr.shelf.byTitle}`}
           </p>
         </header>
-        <p class="status-line" role="status">
-          {movedMessage}
+        <p class="status-line status-line--with-action" role="status">
+          {message && <span>{message.text}</span>}
+          {message?.undo && (
+            <button type="button" class="text-button" onClick={message.undo}>
+              {fr.selection.undo}
+            </button>
+          )}
         </p>
 
         {present.length === 0 ? (
@@ -162,12 +255,13 @@ export function ShelfScreen({ shelfRef, copyId }: { shelfRef: string; copyId: st
                 missing={missing}
                 highlighted={pointed?.id}
                 highlightRef={highlightRef}
+                selection={selection}
               />
             )}
             {ordered && unknownPositions > 0 && <p class="sheet__hint">{fr.shelf.unknownPositions(unknownPositions)}</p>}
             {!ordered && <p class="sheet__hint">{fr.shelf.orderOff}</p>}
 
-            {openCheck ? (
+            {selecting ? null : openCheck ? (
               <a class="button button--primary button--large" href={routeHref('check', shelf.id)}>
                 <ScanIcon size={20} />
                 {fr.shelf.resume(openCheck.reads.length)}
@@ -181,72 +275,177 @@ export function ShelfScreen({ shelfRef, copyId }: { shelfRef: string; copyId: st
           </>
         )}
 
-        {check && result && <CheckResult check={check} data={data} />}
+        {check && result && !selecting && <CheckResult check={check} data={data} />}
+
+        {sorted.length > 0 && (
+          <div class="shelf__select">
+            {selecting ? (
+              <p class="sheet__hint">{fr.selection.hint}</p>
+            ) : (
+              <button
+                type="button"
+                class="text-button text-button--soft"
+                onClick={() => {
+                  setMessage(undefined);
+                  setSelectMode(true);
+                }}
+              >
+                <CheckIcon size={18} />
+                {fr.selection.start}
+              </button>
+            )}
+          </div>
+        )}
 
         {sorted.length > 0 && (
           <ul class="book-list">
             {sorted.map((copy) => {
               const book = books.get(copy.bookId);
               const rank = ranks.get(copy.id);
-              return (
-                <li key={copy.id}>
-                  <a
-                    class={copy.id === pointed?.id ? 'book-row shelf-row shelf-row--pointed' : 'book-row shelf-row'}
-                    href={routeHref('book', copy.bookId)}
-                  >
-                    {ordered && (
-                      <span class="shelf-row__rank" aria-hidden="true">
-                        {rank ?? ''}
+              const isSelected = selected.has(copy.id);
+              const content = (
+                <>
+                  {selecting && (
+                    <span class="select-mark" aria-hidden="true">
+                      {isSelected && <CheckIcon size={16} />}
+                    </span>
+                  )}
+                  {ordered && (
+                    <span class="shelf-row__rank" aria-hidden="true">
+                      {rank ?? ''}
+                    </span>
+                  )}
+                  <CoverImage book={book} class="cover--list" />
+                  <span class="book-row__text">
+                    <span class="book-row__title">
+                      {rank !== undefined && <span class="visually-hidden">{fr.shelf.positionPrefix(fr.common.ordinalFeminine(rank))} </span>}
+                      {titleOf(book)}
+                    </span>
+                    <span class="book-row__author">{book?.authors.join(', ') || fr.common.unknownAuthor}</span>
+                    {(lent.has(copy.id) || missing.has(copy.id)) && (
+                      <span class="book-row__tags">
+                        {lent.has(copy.id) && <span class="tag">{fr.shelf.lentTag}</span>}
+                        {missing.has(copy.id) && <span class="tag tag--pending">{fr.shelf.missingTag}</span>}
                       </span>
                     )}
-                    <CoverImage book={book} class="cover--list" />
-                    <span class="book-row__text">
-                      <span class="book-row__title">
-                        {rank !== undefined && <span class="visually-hidden">{fr.shelf.positionPrefix(fr.common.ordinalFeminine(rank))} </span>}
-                        {titleOf(book)}
-                      </span>
-                      <span class="book-row__author">{book?.authors.join(', ') || fr.common.unknownAuthor}</span>
-                      {(lent.has(copy.id) || missing.has(copy.id)) && (
-                        <span class="book-row__tags">
-                          {lent.has(copy.id) && <span class="tag">{fr.shelf.lentTag}</span>}
-                          {missing.has(copy.id) && <span class="tag tag--pending">{fr.shelf.missingTag}</span>}
-                        </span>
-                      )}
-                    </span>
-                  </a>
+                  </span>
+                </>
+              );
+              return (
+                <li key={copy.id}>
+                  {selecting ? (
+                    <button
+                      type="button"
+                      class={isSelected ? 'book-row shelf-row shelf-row--select shelf-row--selected' : 'book-row shelf-row shelf-row--select'}
+                      aria-pressed={isSelected}
+                      {...longPress.props(copy.id)}
+                      onClick={() => {
+                        toggle(copy.id);
+                      }}
+                    >
+                      {content}
+                    </button>
+                  ) : (
+                    <a
+                      class={copy.id === pointed?.id ? 'book-row shelf-row shelf-row--pointed' : 'book-row shelf-row'}
+                      href={routeHref('book', copy.bookId)}
+                      {...longPress.props(copy.id)}
+                      onClick={(event) => {
+                        if (longPress.swallowClick()) event.preventDefault();
+                      }}
+                    >
+                      {content}
+                    </a>
+                  )}
                 </li>
               );
             })}
           </ul>
         )}
 
-        <a class="button button--secondary button--large" href={routeHref('labels', shelf.id)}>
-          <QrIcon size={20} />
-          {fr.shelf.printQr}
-        </a>
-        <button
-          type="button"
-          class="button button--secondary button--large"
-          onClick={() => {
-            setMovedMessage(undefined);
-            setMoving(true);
-          }}
-        >
-          <MoveIcon size={20} />
-          {fr.move.shelfHere}
-        </button>
+        {!selecting && (
+          <>
+            <a class="button button--secondary button--large" href={routeHref('labels', shelf.id)}>
+              <QrIcon size={20} />
+              {fr.shelf.printQr}
+            </a>
+            <button
+              type="button"
+              class="button button--secondary button--large"
+              onClick={() => {
+                setMessage(undefined);
+                setDialog({ kind: 'moveShelf' });
+              }}
+            >
+              <MoveIcon size={20} />
+              {fr.move.shelfHere}
+            </button>
+          </>
+        )}
+
+        {selecting && (
+          <SelectionBar
+            count={chosen.length}
+            total={sorted.length}
+            onAll={() => {
+              setSelected(new Set(sorted.map((copy) => copy.id)));
+            }}
+            onNone={() => {
+              setSelectMode(true);
+              setSelected(new Set());
+            }}
+            onQuit={quitSelection}
+            onTag={() => {
+              setDialog({ kind: 'tag' });
+            }}
+            onMove={() => {
+              setDialog({ kind: 'moveBooks' });
+            }}
+            onDelete={() => void askDelete()}
+          />
+        )}
       </div>
-      {moving && (
+
+      {dialog?.kind === 'moveShelf' && (
         <MoveShelfSheet
           places={data.places}
           shelf={shelf}
           copies={data.copies.length}
           onMoved={(moved) => {
-            setMoving(false);
-            setMovedMessage(moved.message);
+            setDialog(undefined);
+            setMessage({ text: moved.message });
           }}
           onClose={() => {
-            setMoving(false);
+            setDialog(undefined);
+          }}
+        />
+      )}
+      {dialog?.kind === 'tag' && (
+        <TagSelectionSheet
+          books={chosenBooks.length}
+          onApply={(tag) => void applyTag(tag)}
+          onClose={() => {
+            setDialog(undefined);
+          }}
+        />
+      )}
+      {dialog?.kind === 'moveBooks' && (
+        <LocationPicker
+          places={data.places}
+          currentShelfId={shelf.id}
+          title={fr.selection.moveTitle(chosen.length)}
+          onPick={(target) => void moveBooks(target)}
+          onClose={() => {
+            setDialog(undefined);
+          }}
+        />
+      )}
+      {dialog?.kind === 'delete' && (
+        <DeleteSelectionSheet
+          contents={dialog.contents}
+          onConfirm={() => void removeBooks()}
+          onClose={() => {
+            setDialog(undefined);
           }}
         />
       )}
@@ -281,6 +480,14 @@ function Where({ copy, book, shelfId, places, rank, ordered }: WhereProps) {
   );
 }
 
+/** The selection, shared by the list and the spines. */
+interface SpineSelection {
+  selecting: boolean;
+  selected: ReadonlySet<Id>;
+  longPress: ReturnType<typeof useLongPress>;
+  toggle: (id: Id) => void;
+}
+
 interface SpinesProps {
   copies: Copy[];
   books: Map<Id, Book>;
@@ -289,10 +496,12 @@ interface SpinesProps {
   missing: Set<Id>;
   highlighted: Id | undefined;
   highlightRef: RefObject<HTMLAnchorElement | null>;
+  selection: SpineSelection;
 }
 
 /** The shelf drawn as spines from left to right; width and height vary with the book, for the look. */
-function Spines({ copies, books, ranks, lent, missing, highlighted, highlightRef }: SpinesProps) {
+function Spines({ copies, books, ranks, lent, missing, highlighted, highlightRef, selection }: SpinesProps) {
+  const { selecting, selected, longPress, toggle } = selection;
   return (
     <div class="spines" role="group" aria-label={fr.shelf.spines}>
       <div class="spines__row">
@@ -303,16 +512,12 @@ function Spines({ copies, books, ranks, lent, missing, highlighted, highlightRef
           const rank = ranks.get(copy.id);
           const isLent = lent.has(copy.id);
           const isMissing = missing.has(copy.id);
+          const isSelected = selected.has(copy.id);
           const modifier = isMissing ? ' spine--missing' : isLent ? ' spine--lent' : '';
-          return (
-            <a
-              key={copy.id}
-              class={`spine${modifier}${copy.id === highlighted ? ' spine--pointed' : ''}`}
-              href={routeHref('book', copy.bookId)}
-              ref={copy.id === highlighted ? highlightRef : undefined}
-              aria-label={rank === undefined ? title : fr.shelf.spine(fr.common.ordinalFeminine(rank), title)}
-              style={{ width: `${27 + (seed % 15)}px` }}
-            >
+          const label = rank === undefined ? title : fr.shelf.spine(fr.common.ordinalFeminine(rank), title);
+          const style = { width: `${27 + (seed % 15)}px` };
+          const content = (
+            <>
               <span class="spine__space">
                 <span
                   class="spine__book"
@@ -328,6 +533,37 @@ function Spines({ copies, books, ranks, lent, missing, highlighted, highlightRef
               </span>
               <span class="spine__board" />
               <span class="spine__rank">{rank ?? ''}</span>
+            </>
+          );
+          return selecting ? (
+            <button
+              key={copy.id}
+              type="button"
+              class={`spine spine--select${modifier}${isSelected ? ' spine--selected' : ''}`}
+              aria-label={label}
+              aria-pressed={isSelected}
+              style={style}
+              {...longPress.props(copy.id)}
+              onClick={() => {
+                toggle(copy.id);
+              }}
+            >
+              {content}
+            </button>
+          ) : (
+            <a
+              key={copy.id}
+              class={`spine${modifier}${copy.id === highlighted ? ' spine--pointed' : ''}`}
+              href={routeHref('book', copy.bookId)}
+              ref={copy.id === highlighted ? highlightRef : undefined}
+              aria-label={label}
+              style={style}
+              {...longPress.props(copy.id)}
+              onClick={(event) => {
+                if (longPress.swallowClick()) event.preventDefault();
+              }}
+            >
+              {content}
             </a>
           );
         })}

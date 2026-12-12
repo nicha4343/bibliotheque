@@ -438,6 +438,39 @@ export const fr = {
     empty: 'Créez d’abord vos pièces et étagères :',
   },
 
+  /** Lot 17: several books of a shelf selected (long press, or « Sélectionner »), then tagged, moved or deleted. */
+  selection: {
+    start: 'Sélectionner',
+    hint: 'Touchez les ouvrages pour les sélectionner ou les désélectionner.',
+    count: (value: number) =>
+      value === 0 ? 'Aucun ouvrage sélectionné' : count(value, 'ouvrage sélectionné', 'ouvrages sélectionnés'),
+    quit: 'Quitter la sélection',
+    all: 'Tout sélectionner',
+    none: 'Tout désélectionner',
+    tag: 'Étiquette',
+    move: 'Déplacer',
+    delete: 'Supprimer',
+    selected: (title: string) => `${title}, sélectionné`,
+    tagTitle: (value: number) => `Étiquette pour ${count(value, 'ouvrage', 'ouvrages')}`,
+    tagLabel: 'Étiquette à ajouter',
+    tagHint: 'Touchez une suggestion ou saisissez une nouvelle étiquette.',
+    tagConfirm: (tag: string, value: number) => `Ajouter « ${tag} » à ${count(value, 'ouvrage', 'ouvrages')}`,
+    tagged: (tag: string, value: number) =>
+      value === 0
+        ? `Ces ouvrages portaient déjà l’étiquette « ${tag} ».`
+        : `Étiquette « ${tag} » ajoutée à ${count(value, 'ouvrage', 'ouvrages')}.`,
+    untagged: (tag: string) => `Étiquette « ${tag} » retirée.`,
+    undo: 'Annuler',
+    moveTitle: (value: number) => (value === 1 ? 'Où ranger cet ouvrage ?' : `Où ranger ces ${formatNumber(value)} ouvrages ?`),
+    moved: (value: number, place: string) =>
+      value === 0
+        ? 'Ces ouvrages se trouvent déjà sur cette étagère.'
+        : `${count(value, 'ouvrage déplacé', 'ouvrages déplacés')} vers « ${place} ».`,
+    deleteTitle: (value: number) => (value === 1 ? 'Supprimer cet exemplaire ?' : `Supprimer ces ${formatNumber(value)} exemplaires ?`),
+    deleteHeadline: (value: number) => `Attention : vous avez sélectionné ${count(value, 'exemplaire', 'exemplaires')}.`,
+    deleted: (value: number) => `${count(value, 'exemplaire supprimé', 'exemplaires supprimés')}.`,
+  },
+
   /** Screen 8: one shelf, its order, its check. */
   shelf: {
     back: 'Étagères',

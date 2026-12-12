@@ -65,3 +65,23 @@ export const addTag = (bookId: Id, label: string, database: LibraryDatabase = db
 
 export const removeTag = (bookId: Id, label: string, database: LibraryDatabase = db) =>
   changeTags(bookId, (tags) => tags.filter((tag) => tag !== label), database);
+
+/** One tag for several books (a selection on a shelf); returns those that did not have it yet, to undo. */
+export async function tagBooks(bookIds: readonly Id[], label: string, database: LibraryDatabase = db): Promise<Id[]> {
+  const tag = cleanTag(label);
+  if (!tag) return [];
+  return database.transaction('rw', database.books, async () => {
+    const books = (await database.books.bulkGet([...new Set(bookIds)])).filter((book) => book !== undefined);
+    const tagged = books.filter((book) => !book.tags.some((existing) => sameTag(existing, tag)));
+    for (const book of tagged) await addTag(book.id, tag, database);
+    return tagged.map((book) => book.id);
+  });
+}
+
+/** Undoes tagBooks: the tag leaves the books it was given to. */
+export async function untagBooks(bookIds: readonly Id[], label: string, database: LibraryDatabase = db): Promise<void> {
+  const tag = cleanTag(label);
+  await database.transaction('rw', database.books, async () => {
+    for (const id of bookIds) await removeTag(id, tag, database);
+  });
+}

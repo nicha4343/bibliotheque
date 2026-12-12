@@ -204,6 +204,13 @@ Demandé par l'utilisateur le 12 décembre 2026 : déplacer une pièce, caché d
 - [x] Vérifié dans le navigateur de l'ordinateur, à la largeur d'un téléphone : étagère de trois exemplaires déplacée dans une pièce d'un autre lieu (renommée « Étagère 2 », annoncé avant), pièce déplacée vers un nouveau lieu, étagère ramenée depuis son propre écran, « Déplacer plutôt l'étagère » depuis l'avertissement
 - [ ] Essai sur téléphone
 
+## Lot 17 — Sélection de plusieurs ouvrages d'une étagère
+Demandé par l'utilisateur le 12 décembre 2026 : un appui long sur un livre de l'étagère le sélectionne, un toucher simple en sélectionne d'autres ; puis leur attribuer une étiquette, les déplacer ou les supprimer ensemble.
+- [x] Données : `tagBooks` et `untagBooks` (`src/books/tags.ts`), `moveCopies`, `copiesContents`, `deleteCopies` et `leavingBooks` (`src/books/books.ts`), ces deux dernières reprises par la suppression d'une étagère (`src/places/places.ts`). Testé (`books.test.ts`)
+- [x] Appui long (`useLongPress`), barre de sélection, fenêtres « Étiquette » et « Supprimer » (`src/shelves/selection.tsx`) ; avertissement rouge commun (`src/components/DangerSheet.tsx`, aussi employé par « Pièces et étagères ») ; liste et tranches de l'écran de l'étagère sélectionnables
+- [x] Vérifié dans le navigateur de l'ordinateur, à la largeur d'un téléphone : appui long simulé (sélection sans ouverture de la fiche, menu refusé), toucher simple, étiquette ajoutée puis annulée, deux ouvrages déplacés, suppression de deux exemplaires (un ouvrage parti, un conservé grâce à son autre exemplaire), tranches sélectionnées avec l'option d'ordre
+- [ ] Essai sur téléphone : appui long réel (Android), défilement de la liste sans sélection involontaire
+
 ## Plus tard
 - Synchronisation entre appareils (piste : Google Drive ; même mécanisme que l'écriture à plusieurs dans un lieu partagé)
 - Photographie d'une étagère entière : lecture des tranches par IA

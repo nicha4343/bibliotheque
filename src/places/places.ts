@@ -1,9 +1,8 @@
-import { deleteBooks } from '../books/books';
+import { deleteCopies, leavingBooks } from '../books/books';
 import { db, type LibraryDatabase } from '../db/db';
 import { newId } from '../db/ids';
 import type { Copy, Id, Room, ScanEntry, Shelf, Site } from '../db/schema';
 import { isActive } from '../loans/dates';
-import { deleteLoansOf } from '../loans/loans';
 import { endSession } from '../scan/session';
 import { fr } from '../textes/fr';
 
@@ -246,11 +245,7 @@ async function waitingEntries(shelfIds: readonly Id[], database: LibraryDatabase
 /** The copies of these shelves, and the notices among theirs that have no copy anywhere else. */
 async function copiesOn(shelfIds: readonly Id[], database: LibraryDatabase): Promise<{ copies: Copy[]; leaving: Set<Id> }> {
   const copies = await database.copies.where('shelfId').anyOf([...shelfIds]).toArray();
-  const here = new Set(copies.map((copy) => copy.id));
-  const leaving = new Set(copies.map((copy) => copy.bookId));
-  const all = await database.copies.where('bookId').anyOf([...leaving]).toArray();
-  for (const copy of all) if (!here.has(copy.id)) leaving.delete(copy.bookId);
-  return { copies, leaving };
+  return { copies, leaving: await leavingBooks(copies, database) };
 }
 
 export async function placeContents(kind: PlaceKind, id: Id, database: LibraryDatabase = db): Promise<PlaceContents> {
@@ -293,11 +288,7 @@ const deletionTables = (database: LibraryDatabase) => [
  */
 async function deleteShelves(shelfIds: readonly Id[], database: LibraryDatabase): Promise<void> {
   const ids = [...shelfIds];
-  const { copies, leaving } = await copiesOn(ids, database);
-  await deleteBooks([...leaving], database);
-  const others = copies.filter((copy) => !leaving.has(copy.bookId)).map((copy) => copy.id);
-  await deleteLoansOf(others, database);
-  await database.copies.bulkDelete(others);
+  await deleteCopies(await database.copies.where('shelfId').anyOf(ids).primaryKeys(), database);
 
   const items = await database.pendingItems.where('shelfId').anyOf(ids).toArray();
   await database.blobs.bulkDelete(items.flatMap((item) => (item.photoBlobId ? [item.photoBlobId] : [])));

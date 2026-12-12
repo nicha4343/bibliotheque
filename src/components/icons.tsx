@@ -203,6 +203,16 @@ export function PencilIcon(props: IconProps) {
   );
 }
 
+/** A label: « Étiquette » for the books selected on a shelf. */
+export function TagIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M3 4v7l9.5 9.5a1.5 1.5 0 002 0l6-6a1.5 1.5 0 000-2L11 3H4a1 1 0 00-1 1z" />
+      <circle cx="7.5" cy="7.5" r="1.5" />
+    </Svg>
+  );
+}
+
 /** Four arrows: « Déplacer » a room or a shelf. */
 export function MoveIcon(props: IconProps) {
   return (

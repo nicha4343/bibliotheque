@@ -5,9 +5,22 @@ import { newId } from '../db/ids';
 import type { Book, Shelf } from '../db/schema';
 import { createRoom, createShelf } from '../places/places';
 import { newBook, newCopy } from '../scan/session';
-import { addCopy, deleteBook, moveCopy, removeCopy, setAutoCover, setUserCover, updateBook, updateReading } from './books';
+import { lendCopy } from '../loans/loans';
+import {
+  addCopy,
+  copiesContents,
+  deleteBook,
+  deleteCopies,
+  moveCopies,
+  moveCopy,
+  removeCopy,
+  setAutoCover,
+  setUserCover,
+  updateBook,
+  updateReading,
+} from './books';
 import { addQuote, bookQuotes, deleteQuote, updateQuote } from './quotes';
-import { addTag, removeTag, suggestTags, usedTags, withTag } from './tags';
+import { addTag, removeTag, suggestTags, tagBooks, untagBooks, usedTags, withTag } from './tags';
 
 let database: LibraryDatabase;
 let shelf: Shelf;
@@ -113,5 +126,54 @@ describe('citations', () => {
     await deleteQuote(quote.id, database);
     expect(await database.quotes.count()).toBe(1);
     expect(await database.blobs.count()).toBe(0);
+  });
+});
+
+describe('sélection de plusieurs exemplaires', () => {
+  async function addBook(title: string, shelfId = shelf.id): Promise<Book> {
+    const added = newBook({ title, authors: ['Albert Camus'] });
+    await database.books.add(added);
+    await database.copies.add(newCopy(added.id, shelfId));
+    return added;
+  }
+
+  it('donne une étiquette à plusieurs ouvrages, sauf à ceux qui l’ont déjà, et l’annule', async () => {
+    const etranger = await addBook('L’Étranger');
+    await addTag(etranger.id, 'dédicacé', database);
+    const tagged = await tagBooks([book.id, etranger.id, book.id], ' Dédicacé ', database);
+    expect(tagged).toEqual([book.id]);
+    expect((await database.books.get(book.id))?.tags).toEqual(['Dédicacé']);
+    expect((await database.books.get(etranger.id))?.tags).toEqual(['dédicacé']);
+
+    await untagBooks(tagged, 'Dédicacé', database);
+    expect((await database.books.get(book.id))?.tags).toEqual([]);
+    expect((await database.books.get(etranger.id))?.tags).toEqual(['dédicacé']);
+  });
+
+  it('déplace plusieurs exemplaires vers une autre étagère, leur position oubliée', async () => {
+    const other = await createShelf(shelf.roomId, undefined, database);
+    await addBook('L’Étranger');
+    const copies = await database.copies.toArray();
+    await database.copies.update(copies[0]?.id ?? '', { position: 1 });
+    expect(await moveCopies(copies.map((copy) => copy.id), other.id, database)).toBe(2);
+    const moved = await database.copies.toArray();
+    expect(moved.map((copy) => copy.shelfId)).toEqual([other.id, other.id]);
+    expect(moved.every((copy) => copy.position === undefined)).toBe(true);
+    expect(await moveCopies([moved[0]?.id ?? ''], other.id, database)).toBe(0);
+  });
+
+  it('supprime plusieurs exemplaires : la notice part avec son dernier, reste si elle en a un ailleurs', async () => {
+    const other = await createShelf(shelf.roomId, undefined, database);
+    const etranger = await addBook('L’Étranger');
+    await addCopy(etranger.id, other.id, database);
+    const here = await database.copies.where('shelfId').equals(shelf.id).toArray();
+    await lendCopy(here[0]?.id ?? '', 'Sam', '2w', database);
+    const ids = here.map((copy) => copy.id);
+
+    expect(await copiesContents(ids, database)).toEqual({ copies: 2, books: 1, kept: 1, lent: 1 });
+    await deleteCopies(ids, database);
+    expect((await database.books.toArray()).map((left) => left.title)).toEqual(['L’Étranger']);
+    expect((await database.copies.toArray()).map((copy) => copy.shelfId)).toEqual([other.id]);
+    expect(await database.loans.count()).toBe(0);
   });
 });
