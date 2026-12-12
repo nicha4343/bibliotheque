@@ -93,7 +93,8 @@ export async function createRoom(name: string, database: LibraryDatabase = db, s
   });
 }
 
-const sameName = (a: string, b: string) => a.trim().toLocaleLowerCase('fr') === b.trim().toLocaleLowerCase('fr');
+/** Same name, case and surrounding spaces ignored. */
+export const sameName = (a: string, b: string) => a.trim().toLocaleLowerCase('fr') === b.trim().toLocaleLowerCase('fr');
 
 /**
  * Shelf of the given names (case ignored), created with its room and place when missing: used by the
@@ -132,9 +133,78 @@ export async function renameRoom(id: Id, name: string, database: LibraryDatabase
   if (name.trim()) await database.rooms.update(id, { name: name.trim() });
 }
 
-/** Moves a room, with its shelves and their books, to another place. */
-export async function moveRoom(id: Id, siteId: Id, database: LibraryDatabase = db): Promise<void> {
-  await database.rooms.update(id, { siteId });
+const isDefaultShelfName = (name: string) => {
+  const n = Number(/\d+$/.exec(name)?.[0]);
+  return Number.isInteger(n) && name === fr.places.defaultShelfName(n);
+};
+
+/**
+ * The name a room or a shelf keeps where it moves: its own when free there (case ignored), else
+ * « Étagère N » for a shelf named by default, any other numbered (« Vitrine 2 »).
+ */
+export function freeName(name: string, taken: readonly string[]): string {
+  const isTaken = (candidate: string) => taken.some((other) => sameName(other, candidate));
+  if (!isTaken(name)) return name;
+  if (isDefaultShelfName(name)) return defaultShelfName(taken);
+  let n = 2;
+  while (isTaken(fr.places.numbered(name, n))) n += 1;
+  return fr.places.numbered(name, n);
+}
+
+/** Moves a room, with its shelves and their books, to the end of another place (renamed if its name is taken there). */
+export async function moveRoom(id: Id, siteId: Id, database: LibraryDatabase = db): Promise<Room | undefined> {
+  return database.transaction('rw', database.sites, database.rooms, async () => {
+    const room = await database.rooms.get(id);
+    if (!room || room.siteId === siteId || !(await database.sites.get(siteId))) return room;
+    const rooms = await database.rooms.toArray();
+    const taken = rooms.filter((other) => other.siteId === siteId).map((other) => other.name);
+    const moved: Room = { ...room, siteId, name: freeName(room.name, taken), order: nextOrder(rooms) };
+    await database.rooms.put(moved);
+    return moved;
+  });
+}
+
+/** Moves a room to a new place, or to the place that already bears this name (case ignored). */
+export async function moveRoomToNewSite(
+  id: Id,
+  siteName: string,
+  database: LibraryDatabase = db,
+): Promise<{ site: Site; room: Room | undefined }> {
+  return database.transaction('rw', database.sites, database.rooms, async () => {
+    const site = (await database.sites.toArray()).find((other) => sameName(other.name, siteName)) ?? (await createSite(siteName, database));
+    return { site, room: await moveRoom(id, site.id, database) };
+  });
+}
+
+/**
+ * Moves a shelf, with its books, to the end of another room (renamed if its name is taken there). Its
+ * QR label is still recognised: it holds a token, not the room.
+ */
+export async function moveShelf(id: Id, roomId: Id, database: LibraryDatabase = db): Promise<Shelf | undefined> {
+  return database.transaction('rw', database.rooms, database.shelves, async () => {
+    const shelf = await database.shelves.get(id);
+    if (!shelf || shelf.roomId === roomId || !(await database.rooms.get(roomId))) return shelf;
+    const siblings = await database.shelves.where('roomId').equals(roomId).toArray();
+    const moved: Shelf = { ...shelf, roomId, name: freeName(shelf.name, siblings.map((other) => other.name)), order: nextOrder(siblings) };
+    await database.shelves.put(moved);
+    return moved;
+  });
+}
+
+/** Moves a shelf to a new room of this place, created without a shelf of its own, or to the room that already bears this name. */
+export async function moveShelfToNewRoom(
+  id: Id,
+  roomName: string,
+  siteId: Id,
+  database: LibraryDatabase = db,
+): Promise<{ room: Room; shelf: Shelf | undefined }> {
+  return database.transaction('rw', database.rooms, database.shelves, async () => {
+    const rooms = await database.rooms.toArray();
+    const room =
+      rooms.find((other) => other.siteId === siteId && sameName(other.name, roomName)) ??
+      (await addRoom(roomName, siteId, nextOrder(rooms), database));
+    return { room, shelf: await moveShelf(id, room.id, database) };
+  });
 }
 
 export async function renameShelf(id: Id, name: string, database: LibraryDatabase = db): Promise<void> {

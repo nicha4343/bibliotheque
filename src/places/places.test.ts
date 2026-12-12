@@ -14,10 +14,14 @@ import {
   deleteShelf,
   deleteSite,
   findOrCreateShelf,
+  freeName,
   indexPlaces,
   isEmptyPlace,
   loadPlaces,
   moveRoom,
+  moveRoomToNewSite,
+  moveShelf,
+  moveShelfToNewRoom,
   placeContents,
 } from './places';
 
@@ -216,5 +220,68 @@ describe('lieux', () => {
     // Without a place, the room of the first place is found.
     expect((await findOrCreateShelf('Salon', 'Étagère 1', database)).id).toBe(salon.id);
     expect(await database.sites.count()).toBe(2);
+  });
+});
+
+describe('déplacements', () => {
+  it('garde un nom libre dans la destination, ou en propose un autre', () => {
+    expect(freeName('Vitrine', ['Étagère 1'])).toBe('Vitrine');
+    expect(freeName('Vitrine', ['vitrine', 'Vitrine 2'])).toBe('Vitrine 3');
+    // A shelf named by default takes the first free default name.
+    expect(freeName('Étagère 1', ['Étagère 1', 'Étagère 2'])).toBe('Étagère 3');
+    expect(freeName('Séjour', ['Séjour'])).toBe('Séjour 2');
+  });
+
+  it('déplace une étagère et ses ouvrages vers une pièce d’un autre lieu, à la fin, sous un nom libre', async () => {
+    const { room: salon, shelf } = await createRoom('Salon', database);
+    const campagne = await createSite('Maison de campagne', database);
+    const { room: sejour } = await createRoom('Séjour', database, campagne.id);
+    await createShelf(sejour.id, 'Haut', database);
+    const peste = newBook({ title: 'La Peste', authors: ['Albert Camus'] });
+    await database.books.add(peste);
+    await database.copies.add(newCopy(peste.id, shelf.id));
+
+    const moved = await moveShelf(shelf.id, sejour.id, database);
+    expect(moved).toMatchObject({ id: shelf.id, roomId: sejour.id, name: 'Étagère 3', qrToken: shelf.qrToken });
+    const places = await loadPlaces(database);
+    expect(places.shelvesByRoom.get(sejour.id)?.map((s) => s.name)).toEqual(['Étagère 1', 'Haut', 'Étagère 3']);
+    expect(places.shelvesByRoom.get(salon.id)).toEqual([]);
+    expect(places.byShelfId.get(shelf.id)?.label).toBe('Maison de campagne · Séjour · Étagère 3');
+    expect((await database.copies.toArray()).map((copy) => copy.shelfId)).toEqual([shelf.id]);
+  });
+
+  it('déplace une étagère vers une nouvelle pièce, créée sans autre étagère, ou vers celle qui porte déjà ce nom', async () => {
+    const { shelf } = await createRoom('Salon', database);
+    const [maison] = await database.sites.toArray();
+    const { room: chambre, shelf: moved } = await moveShelfToNewRoom(shelf.id, ' Chambre ', maison?.id ?? '', database);
+    expect(chambre.name).toBe('Chambre');
+    expect(moved).toMatchObject({ roomId: chambre.id, name: 'Étagère 1' });
+    expect((await loadPlaces(database)).shelvesByRoom.get(chambre.id)?.map((s) => s.id)).toEqual([shelf.id]);
+
+    const other = await createShelf((await createRoom('Bureau', database)).room.id, 'Vitrine', database);
+    const again = await moveShelfToNewRoom(other.id, 'CHAMBRE', maison?.id ?? '', database);
+    expect(again.room.id).toBe(chambre.id);
+    expect(await database.rooms.count()).toBe(3);
+  });
+
+  it('déplace une pièce vers un autre lieu, à la fin, sous un nom libre ; ou vers un nouveau lieu', async () => {
+    const { room: salon, shelf } = await createRoom('Salon', database);
+    const campagne = await createSite('Maison de campagne', database);
+    await createRoom('Salon', database, campagne.id);
+    await createRoom('Cuisine', database, campagne.id);
+
+    const moved = await moveRoom(salon.id, campagne.id, database);
+    expect(moved).toMatchObject({ siteId: campagne.id, name: 'Salon 2' });
+    let places = await loadPlaces(database);
+    expect(places.roomsBySite.get(campagne.id)?.map((room) => room.name)).toEqual(['Salon', 'Cuisine', 'Salon 2']);
+    expect(places.byShelfId.get(shelf.id)?.label).toBe('Maison de campagne · Salon 2 · Étagère 1');
+
+    const { site, room } = await moveRoomToNewSite(salon.id, 'Appartement', database);
+    expect(site.name).toBe('Appartement');
+    expect(room).toMatchObject({ siteId: site.id, name: 'Salon 2' });
+    // A name already taken leads to that place.
+    expect((await moveRoomToNewSite(salon.id, 'maison de campagne', database)).site.id).toBe(campagne.id);
+    places = await loadPlaces(database);
+    expect(places.sites.map((s) => s.name)).toEqual(['Maison', 'Maison de campagne', 'Appartement']);
   });
 });

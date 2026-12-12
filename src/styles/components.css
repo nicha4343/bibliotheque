@@ -201,6 +201,21 @@
   color: var(--color-accent);
 }
 
+.chip--add[aria-pressed='true'] {
+  border-style: solid;
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+
+/* Where a room or a shelf already is: shown, not chosen. */
+.chip--current {
+  border-style: dashed;
+  background: var(--color-background);
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
 /* Form fields */
 .field {
   display: flex;

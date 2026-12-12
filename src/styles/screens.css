@@ -1625,6 +1625,26 @@ a.scan__round-button {
   color: var(--color-text-muted);
 }
 
+/* « Déplacer », labelled: a room to another place, a shelf to another room. */
+.place__move {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 0 var(--space-2);
+}
+
+/* The room or shelf just moved, pointed out where it now is. */
+.place--moved {
+  border-radius: var(--radius-control);
+  animation: link-row-new 2.4s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .place--moved {
+    animation: none;
+    background: var(--color-accent-soft);
+  }
+}
+
 .place-list {
   list-style: none;
 }
@@ -1655,6 +1675,17 @@ a.scan__round-button {
   font-size: var(--text-body);
   font-weight: 600;
   text-align: left;
+}
+
+.place-shelf__name {
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  overflow-wrap: anywhere;
 }
 
 .place-shelf__add {

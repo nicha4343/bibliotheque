@@ -282,6 +282,8 @@ export const fr = {
   places: {
     label: (room: string, shelf: string) => `${room} · ${shelf}`,
     defaultShelfName: (value: number) => `Étagère ${value}`,
+    /** A room or a shelf moved where its name is taken: « Vitrine 2 ». */
+    numbered: (name: string, value: number) => `${name} ${value}`,
     pickerTitle: 'Où ranger ces ouvrages ?',
     room: 'Pièce',
     shelvesOf: (room: string) => `Étagères · ${room}`,
@@ -294,7 +296,7 @@ export const fr = {
     firstRoomHint: 'Commencez par créer une pièce, par exemple « Salon » : sa première étagère est créée avec elle.',
     screenTitle: 'Pièces et étagères',
     back: 'Paramètres',
-    intro: 'Touchez un nom pour le modifier.',
+    intro: 'Touchez un nom pour le modifier. « Déplacer » range une étagère dans une autre pièce, ou une pièce dans un autre lieu, avec tous ses ouvrages.',
     copies: (value: number) => (value === 0 ? 'Vide' : count(value, 'exemplaire', 'exemplaires')),
     rename: (name: string) => `Renommer « ${name} »`,
     renameTitle: 'Renommer',
@@ -341,8 +343,9 @@ export const fr = {
         value < 2
           ? `${count(value, 'ouvrage', 'ouvrages')} scanné pas encore enregistré (à compléter ou en cours de recherche) sera aussi supprimé.`
           : `${count(value, 'ouvrage', 'ouvrages')} scannés pas encore enregistrés (à compléter ou en cours de recherche) seront aussi supprimés.`,
-      keepRoom: 'Pour conserver ces ouvrages, déplacez plutôt la pièce vers un autre lieu : touchez son nom.',
-      keepSite: 'Pour conserver ces ouvrages, déplacez d’abord ses pièces vers un autre lieu : touchez le nom de chacune.',
+      keepShelf: 'Pour conserver ces ouvrages, déplacez plutôt l’étagère vers une autre pièce.',
+      keepRoom: 'Pour conserver ces ouvrages, déplacez plutôt la pièce vers un autre lieu.',
+      keepSite: 'Pour conserver ces ouvrages, déplacez d’abord ses pièces vers un autre lieu : bouton « Déplacer » de chacune.',
       understood: 'Je comprends que cette suppression est définitive',
       confirm: 'Supprimer définitivement',
     },
@@ -370,8 +373,45 @@ export const fr = {
     noRooms: 'Aucune pièce dans ce lieu pour le moment. Créez la première ci-dessous.',
     noShelves: 'Aucune pièce dans ce lieu pour le moment. Créez-en une dans l’écran',
     newRoomIn: (site: string) => `Nouvelle pièce dans ${site}`,
-    roomSite: 'Lieu de la pièce',
     allSites: 'Tous les lieux',
+  },
+
+  /** A shelf moved to another room, a room to another place, with their books. */
+  move: {
+    button: 'Déplacer',
+    room: (name: string) => `Déplacer la pièce « ${name} »`,
+    shelf: (name: string) => `Déplacer l’étagère « ${name} »`,
+    shelfHere: 'Déplacer cette étagère',
+    rather: { room: 'Déplacer plutôt la pièce', shelf: 'Déplacer plutôt l’étagère' },
+    roomNow: (site: string) => `Lieu actuel : ${site}.`,
+    shelfNow: (place: string) => `Emplacement actuel : ${place}.`,
+    roomFollows: (shelves: number, copies: number) => {
+      const own = shelves < 2 ? 'Son étagère' : `Ses ${formatNumber(shelves)} étagères`;
+      if (copies === 0) return `${own} la ${shelves < 2 ? 'suit' : 'suivent'}.`;
+      return `${own} et ${shelves < 2 ? 'ses' : 'leurs'} ${count(copies, 'exemplaire', 'exemplaires')} la suivent.`;
+    },
+    shelfFollows: (copies: number) =>
+      copies === 0
+        ? 'Elle est vide.'
+        : copies === 1
+          ? 'L’exemplaire qu’elle porte la suit.'
+          : `Les ${formatNumber(copies)} exemplaires qu’elle porte la suivent.`,
+    toSite: 'Vers le lieu',
+    toRoom: 'Vers la pièce',
+    currentSite: (name: string) => `${name} (lieu actuel)`,
+    currentRoom: (name: string) => `${name} (pièce actuelle)`,
+    roomRenamed: (site: string, name: string, renamed: string) =>
+      `Le lieu « ${site} » a déjà une pièce « ${name} » : celle-ci s’appellera « ${renamed} ».`,
+    shelfRenamed: (room: string, name: string, renamed: string) =>
+      `La pièce « ${room} » a déjà une étagère « ${name} » : celle-ci s’appellera « ${renamed} ».`,
+    sameRoom: 'L’étagère se trouve déjà dans cette pièce.',
+    sameSite: 'La pièce se trouve déjà dans ce lieu.',
+    qrHint: 'Son étiquette QR demeure valable ; réimprimez-la pour qu’elle porte le nom de la nouvelle pièce.',
+    to: (place: string) => `Déplacer vers « ${place} »`,
+    toNewRoom: (name: string) => `Créer la pièce « ${name} » et y déplacer l’étagère`,
+    toNewSite: (name: string) => `Créer le lieu « ${name} » et y déplacer la pièce`,
+    movedRoom: (room: string, site: string) => `La pièce « ${room} » se trouve désormais dans le lieu « ${site} ».`,
+    movedShelf: (shelf: string, place: string) => `L’étagère « ${shelf} » se trouve désormais dans « ${place} ».`,
   },
 
   labels: {

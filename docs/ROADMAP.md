@@ -197,6 +197,13 @@ Signalé par l'utilisateur le 9 novembre 2026 (« beaucoup d'ISBN n'ont pas ét�
 - [x] Lecture confirmée : un code-barres ne compte qu'une fois lu à l'identique sur deux images (`ReadConfirmation`, `src/scan/reads.ts`, employée par `useCodeDetection`) ; testé
 - [ ] Essai sur téléphone : « À compléter » (cartes, recherches reprises d'elles-mêmes), scan d'ouvrages récents d'un petit éditeur, rapidité du scan avec la lecture confirmée
 
+## Lot 16 — Déplacer une pièce ou une étagère
+Demandé par l'utilisateur le 12 décembre 2026 : déplacer une pièce, caché dans la fenêtre « Renommer », était « absolument pas intuitif », et une étagère ne pouvait pas changer de pièce (« il faut que ça soit bien clair »).
+- [x] Données : `moveShelf`, `moveShelfToNewRoom`, `moveRoom` (désormais à la fin du lieu d'arrivée) et `moveRoomToNewSite` (`src/places/places.ts`) ; nom déjà pris à l'arrivée : `freeName` (« Étagère N » libre, sinon « Vitrine 2 »). Testé (`places.test.ts`)
+- [x] Fenêtres `MoveShelfSheet` et `MoveRoomSheet` (`src/places/MoveSheet.tsx`), à pastilles, avec création d'une pièce ou d'un lieu ; bouton « Déplacer » sur chaque pièce et chaque étagère de « Pièces et étagères », « Déplacer cette étagère » sur l'écran d'une étagère, « Déplacer plutôt … » dans l'avertissement de suppression ; « Lieu de la pièce » retiré de « Renommer »
+- [x] Vérifié dans le navigateur de l'ordinateur, à la largeur d'un téléphone : étagère de trois exemplaires déplacée dans une pièce d'un autre lieu (renommée « Étagère 2 », annoncé avant), pièce déplacée vers un nouveau lieu, étagère ramenée depuis son propre écran, « Déplacer plutôt l'étagère » depuis l'avertissement
+- [ ] Essai sur téléphone
+
 ## Plus tard
 - Synchronisation entre appareils (piste : Google Drive ; même mécanisme que l'écriture à plusieurs dans un lieu partagé)
 - Photographie d'une étagère entière : lecture des tranches par IA

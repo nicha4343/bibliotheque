@@ -203,6 +203,15 @@ export function PencilIcon(props: IconProps) {
   );
 }
 
+/** Four arrows: « Déplacer » a room or a shelf. */
+export function MoveIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20" />
+    </Svg>
+  );
+}
+
 export function TrashIcon(props: IconProps) {
   return (
     <Svg {...props}>

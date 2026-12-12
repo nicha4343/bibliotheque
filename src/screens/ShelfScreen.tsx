@@ -2,12 +2,13 @@ import type { RefObject } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { CoverImage, hash, placeholderColour } from '../components/CoverImage';
 import { EmptyState } from '../components/EmptyState';
-import { CheckIcon, ChevronLeftIcon, QrIcon, ScanIcon, SearchIcon, ShelfIcon } from '../components/icons';
+import { CheckIcon, ChevronLeftIcon, MoveIcon, QrIcon, ScanIcon, SearchIcon, ShelfIcon } from '../components/icons';
 import { db } from '../db/db';
 import type { Book, CheckAnswer, Copy, Id, Settings, Shelf, ShelfCheck } from '../db/schema';
 import { getSettings } from '../db/settings';
 import { useLiveQuery } from '../db/useLiveQuery';
 import { sortKey } from '../library/filter';
+import { MoveShelfSheet } from '../places/MoveSheet';
 import { loadPlaces, roomWithSite, type PlaceIndex } from '../places/places';
 import { navigate, routeHref } from '../router';
 import { LocationPicker } from '../scan/LocationPicker';
@@ -64,6 +65,8 @@ async function scanOn(shelfId: Id): Promise<void> {
 export function ShelfScreen({ shelfRef, copyId }: { shelfRef: string; copyId: string | undefined }) {
   const data = useLiveQuery<ShelfData | undefined>(() => loadShelf(shelfRef, copyId), [shelfRef, copyId], undefined);
   const highlightRef = useRef<HTMLAnchorElement>(null);
+  const [moving, setMoving] = useState(false);
+  const [movedMessage, setMovedMessage] = useState<string>();
   const shelf = data?.shelf;
   const place = shelf ? data.places.byShelfId.get(shelf.id) : undefined;
 
@@ -133,6 +136,9 @@ export function ShelfScreen({ shelfRef, copyId }: { shelfRef: string; copyId: st
             {present.length > 1 && ` · ${ordered ? fr.shelf.inOrder : fr.shelf.byTitle}`}
           </p>
         </header>
+        <p class="status-line" role="status">
+          {movedMessage}
+        </p>
 
         {present.length === 0 ? (
           <EmptyState
@@ -218,7 +224,32 @@ export function ShelfScreen({ shelfRef, copyId }: { shelfRef: string; copyId: st
           <QrIcon size={20} />
           {fr.shelf.printQr}
         </a>
+        <button
+          type="button"
+          class="button button--secondary button--large"
+          onClick={() => {
+            setMovedMessage(undefined);
+            setMoving(true);
+          }}
+        >
+          <MoveIcon size={20} />
+          {fr.move.shelfHere}
+        </button>
       </div>
+      {moving && (
+        <MoveShelfSheet
+          places={data.places}
+          shelf={shelf}
+          copies={data.copies.length}
+          onMoved={(moved) => {
+            setMoving(false);
+            setMovedMessage(moved.message);
+          }}
+          onClose={() => {
+            setMoving(false);
+          }}
+        />
+      )}
     </main>
   );
 }
