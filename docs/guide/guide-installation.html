@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Ma bibliothèque — Guide d'installation</title>
+<style>
+@font-face { font-family: "DM Sans"; src: url("../../node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 100 1000; font-style: normal; }
+@font-face { font-family: "DM Sans"; src: url("../../node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 100 1000; font-style: normal; unicode-range: U+0100-024F, U+1E00-1EFF; }
+@font-face { font-family: "DM Sans"; src: url("../../node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-italic.woff2") format("woff2"); font-weight: 100 1000; font-style: italic; }
+@font-face { font-family: "JetBrains Mono"; src: url("../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "JetBrains Mono"; src: url("../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+
+@page { size: A4; margin: 14mm 15mm 16mm 15mm; }
+@page :first { margin: 0; }
+
+:root {
+  --accent: #0F766E; --accent-soft: #E6F2F1; --warn: #B45309; --warn-soft: #FDF3E7;
+  --ink: #15171C; --muted: #5B6170; --line: #DDE0E6; --bg: #F4F5F7;
+}
+* { box-sizing: border-box; }
+html { font-family: "DM Sans", sans-serif; color: var(--ink); font-size: 9.8pt; line-height: 1.45; }
+body { margin: 0; }
+p { margin: 0 0 2mm; }
+a { color: var(--accent); text-decoration: none; }
+code, .mono { font-family: "JetBrains Mono", monospace; font-size: 0.86em; }
+code { background: var(--bg); border: 1px solid var(--line); border-radius: 3px; padding: 0.2mm 1.2mm; white-space: nowrap; }
+strong { font-weight: 650; }
+
+/* Cover */
+.cover { height: 297mm; width: 210mm; position: relative; background: var(--ink); color: #fff; padding: 30mm 22mm; page-break-after: always; overflow: hidden; }
+.cover .band { position: absolute; left: 0; right: 0; bottom: 0; height: 92mm; background: var(--accent); }
+.cover .books { position: absolute; right: 22mm; bottom: 92mm; display: flex; align-items: flex-end; gap: 2.2mm; }
+.cover .books span { display: block; width: 9mm; border-radius: 1.2mm 1.2mm 0 0; }
+.cover img { width: 22mm; height: 22mm; border-radius: 5mm; }
+.cover .kicker { margin-top: 26mm; font-size: 11pt; letter-spacing: 0.18em; text-transform: uppercase; color: #9FD8D2; font-weight: 600; }
+.cover h1 { font-size: 40pt; line-height: 1.04; margin: 4mm 0 8mm; font-weight: 700; letter-spacing: -0.01em; }
+.cover .lead { font-size: 13.5pt; line-height: 1.45; max-width: 140mm; color: #D5D8DE; }
+.cover .foot { position: absolute; left: 22mm; right: 22mm; bottom: 22mm; color: #fff; font-size: 10.5pt; }
+.cover .foot .url { font-family: "JetBrains Mono", monospace; font-size: 12pt; font-weight: 600; display: block; margin-top: 1.5mm; }
+
+/* Headings */
+h2 { font-size: 19pt; line-height: 1.15; margin: 0 0 1.5mm; font-weight: 700; letter-spacing: -0.005em; }
+h2 .num { display: inline-block; min-width: 9.5mm; height: 9.5mm; line-height: 9.5mm; text-align: center; border-radius: 50%; background: var(--accent); color: #fff; font-size: 13pt; margin-right: 3mm; vertical-align: 1.2mm; }
+.chapter { page-break-before: always; }
+.chapter-intro { color: var(--muted); font-size: 10.3pt; margin: 0 0 4mm; padding-left: 12.5mm; }
+h3 { font-size: 12pt; margin: 4.5mm 0 1.8mm; font-weight: 700; color: var(--ink); break-after: avoid; }
+h3 .tag { font-size: 8.5pt; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); border-radius: 2mm; padding: 0.6mm 2mm; margin-left: 2mm; vertical-align: 0.4mm; }
+
+/* Steps */
+ol.steps { list-style: none; counter-reset: s; padding: 0; margin: 0 0 3mm; }
+ol.steps > li { counter-increment: s; position: relative; padding: 0.4mm 0 1.9mm 11mm; min-height: 9mm; break-inside: avoid; }
+ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0.2mm; width: 7mm; height: 7mm; border-radius: 50%; border: 1.4px solid var(--accent); color: var(--accent); font-weight: 700; font-size: 9.5pt; text-align: center; line-height: 6.6mm; }
+ol.steps > li p { margin: 1mm 0 0; }
+ul { margin: 0 0 2.6mm; padding-left: 5mm; }
+ul li { margin-bottom: 1mm; }
+
+.path { display: inline; font-weight: 600; }
+.path .sep { color: var(--accent); font-weight: 700; padding: 0 0.8mm; }
+.btn { display: inline-block; font-weight: 600; border: 1.2px solid var(--ink); border-radius: 1.6mm; padding: 0 1.8mm; font-size: 0.92em; line-height: 1.45; white-space: nowrap; }
+
+.copy { display: block; font-family: "JetBrains Mono", monospace; font-size: 9.6pt; font-weight: 600; background: var(--bg); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 1.5mm; padding: 1.5mm 3mm; margin: 1.2mm 0 0.8mm; word-break: break-all; }
+
+.box { border-radius: 2.5mm; padding: 2.4mm 4mm 0.6mm; margin: 2.5mm 0 3mm; break-inside: avoid; }
+.box .title { font-weight: 700; font-size: 9pt; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 1mm; }
+.box.warn { background: var(--warn-soft); border-left: 3px solid var(--warn); }
+.box.warn .title { color: var(--warn); }
+.box.tip { background: var(--accent-soft); border-left: 3px solid var(--accent); }
+.box.tip .title { color: var(--accent); }
+.box.ok { background: #fff; border: 1px solid var(--line); }
+.box.ok .title { color: var(--accent); }
+
+/* Overview table */
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.6pt; }
+th, td { text-align: left; vertical-align: top; padding: 1.8mm 2.5mm; border-bottom: 1px solid var(--line); }
+th { font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; border-bottom: 1.5px solid var(--ink); }
+tr { break-inside: avoid; }
+td.what { font-weight: 650; width: 30%; }
+.pill { display: inline-block; font-size: 8pt; font-weight: 700; letter-spacing: 0.03em; border-radius: 3mm; padding: 0.3mm 2.2mm; white-space: nowrap; }
+.pill.req { background: var(--warn); color: #fff; }
+.pill.rec { background: var(--accent); color: #fff; }
+.pill.opt { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+
+/* Map */
+.map { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; margin: 3mm 0 5mm; }
+.map div { border: 1px solid var(--line); border-radius: 2.5mm; padding: 3mm; font-size: 9.2pt; break-inside: avoid; }
+.map b { display: block; font-size: 10.5pt; margin-bottom: 1mm; }
+.map .where { display: block; margin-top: 1.5mm; color: var(--muted); font-size: 8.6pt; }
+.map .n { font-weight: 700; color: var(--accent); font-size: 8.6pt; letter-spacing: 0.06em; text-transform: uppercase; display: block; margin-bottom: 1mm; }
+
+/* Troubleshooting */
+.trouble td:first-child { width: 42%; font-weight: 600; }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.card { border: 1px solid var(--line); border-radius: 2.5mm; padding: 3.5mm 4mm 1mm; break-inside: avoid; }
+.card .copy { font-size: 8.6pt; word-break: normal; white-space: nowrap; }
+.card h3 { margin-top: 0; }
+.small { font-size: 9pt; color: var(--muted); }
+.keep { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- ================= COUVERTURE ================= -->
+<section class="cover">
+  <img src="../../public/icon.svg" alt="">
+  <div class="kicker">Guide d'installation</div>
+  <h1>Ma bibliothèque</h1>
+  <p class="lead">Installer l'application sur votre téléphone, puis créer les clés gratuites qui lui permettent de trouver vos ouvrages, de lire les couvertures photographiées et de sauvegarder votre bibliothèque sur Google Drive.</p>
+  <div class="books">
+    <span style="height:34mm;background:#B45309"></span>
+    <span style="height:42mm;background:#F4F5F7"></span>
+    <span style="height:29mm;background:#5EB8AE"></span>
+    <span style="height:46mm;background:#D97A2B"></span>
+    <span style="height:37mm;background:#9FD8D2"></span>
+    <span style="height:31mm;background:#F4F5F7"></span>
+  </div>
+  <div class="band"></div>
+  <div class="foot">
+    Adresse de l'application
+    <span class="url">https://nicha4343.github.io/bibliotheque/</span>
+  </div>
+</section>
+
+<!-- ================= VUE D'ENSEMBLE ================= -->
+<section>
+  <h2>Avant de commencer</h2>
+  <p class="chapter-intro" style="padding-left:0">L'application est gratuite et ne dépend d'aucun serveur : vos données demeurent sur votre téléphone. Certains services qu'elle interroge exigent toutefois une clé personnelle, que vous créez une fois pour toutes et que vous saisissez dans ses Paramètres.</p>
+
+  <table>
+    <thead><tr><th>Élément</th><th>À quoi il sert</th><th>Statut</th><th style="white-space:nowrap">Durée</th></tr></thead>
+    <tbody>
+      <tr><td class="what">Installation de l'application</td><td>Placer l'icône sur l'écran d'accueil ; protéger vos données contre l'effacement automatique.</td><td><span class="pill req">Indispensable</span></td><td style="white-space:nowrap">2 minutes</td></tr>
+      <tr><td class="what">Clé Google Books</td><td>Trouver les ouvrages scannés, en particulier les parutions récentes des petits éditeurs, que Google Books est souvent seul à connaître. Sans elle, Google Books ne répond plus du tout.</td><td><span class="pill req">Indispensable</span></td><td style="white-space:nowrap">10 minutes</td></tr>
+      <tr><td class="what">Identifiants Google (sauvegarde)</td><td>Sauvegarder automatiquement la bibliothèque et ses photographies sur Google Drive ; partager un lieu avec vos proches.</td><td><span class="pill rec">Vivement conseillé</span></td><td style="white-space:nowrap">20 minutes</td></tr>
+      <tr><td class="what">Clé OpenRouter</td><td>Lire automatiquement le titre et l'auteur sur les couvertures photographiées des ouvrages sans code-barres.</td><td><span class="pill opt">Facultatif</span></td><td style="white-space:nowrap">5 minutes</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Ce qu'il vous faut</h3>
+  <ul>
+    <li>Un téléphone Android avec <strong>Chrome</strong>, ou un iPhone avec <strong>Safari</strong>.</li>
+    <li>Un <strong>compte Google</strong> (adresse Gmail) pour la clé Google Books et la sauvegarde.</li>
+    <li>Une <strong>adresse électronique</strong> pour le compte OpenRouter, si vous souhaitez la lecture des couvertures.</li>
+    <li>Aucune carte bancaire : tout ce qui est décrit ici est gratuit.</li>
+  </ul>
+
+  <div class="map">
+    <div><span class="n">Partie 1</span><b>Installer l'application</b>Sur le téléphone.<span class="where">Chrome ou Safari</span></div>
+    <div><span class="n">Parties 2 à 4</span><b>Créer les clés Google</b>Un seul projet Google Cloud pour la clé et les identifiants.<span class="where">console.cloud.google.com</span></div>
+    <div><span class="n">Partie 5</span><b>Créer la clé OpenRouter</b>Facultatif.<span class="where">openrouter.ai</span></div>
+  </div>
+
+  <div class="box tip">
+    <div class="title">Conseil</div>
+    <p>Les pages de Google Cloud sont plus commodes sur un ordinateur. Pour reporter ensuite une clé sur le téléphone, envoyez-la-vous par courriel ou par message, collez-la dans l'application, puis supprimez ce message. Vous pouvez aussi tout faire depuis le téléphone, en tournant l'écran pour élargir les pages.</p>
+  </div>
+
+  <div class="box warn">
+    <div class="title">Vos clés sont personnelles</div>
+    <p>Une clé est comparable à un mot de passe : ne la publiez nulle part et ne la communiquez pas. L'application la conserve uniquement sur votre téléphone. Si une clé a été divulguée, supprimez-la sur le site qui l'a créée et créez-en une autre.</p>
+  </div>
+</section>
+
+<!-- ================= 1. INSTALLATION ================= -->
+<section class="chapter">
+  <h2><span class="num">1</span>Installer l'application</h2>
+  <p class="chapter-intro">L'application s'ouvre dans le navigateur, puis s'installe sur l'écran d'accueil comme une application ordinaire, sans passer par Google Play ni l'App Store.</p>
+
+  <div class="two">
+    <div class="card">
+      <h3>Android, avec Chrome</h3>
+      <ol class="steps">
+        <li>Ouvrez <strong>Chrome</strong> et saisissez l'adresse :
+          <span class="copy">nicha4343.github.io/bibliotheque</span></li>
+        <li>Touchez le menu <span class="btn">⋮</span>, en haut à droite.</li>
+        <li>Touchez <span class="btn">Installer l'application</span> ou, selon la version de Chrome, <span class="btn">Ajouter à l'écran d'accueil</span>.</li>
+        <li>Confirmez par <span class="btn">Installer</span>. L'icône « Ma bibliothèque » apparaît sur l'écran d'accueil.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>iPhone, avec Safari</h3>
+      <ol class="steps">
+        <li>Ouvrez <strong>Safari</strong> (non Chrome) et saisissez l'adresse :
+          <span class="copy">nicha4343.github.io/bibliotheque</span></li>
+        <li>Touchez le bouton de partage <span class="btn">⬆</span> (un carré d'où sort une flèche), en bas de l'écran.</li>
+        <li>Faites défiler la liste et touchez <span class="btn">Sur l'écran d'accueil</span>.</li>
+        <li>Touchez <span class="btn">Ajouter</span>, en haut à droite.</li>
+      </ol>
+    </div>
+  </div>
+
+  <h3>Première ouverture</h3>
+  <ol class="steps">
+    <li><strong>Ouvrez désormais l'application depuis son icône</strong>, et non plus depuis le navigateur : c'est à cette condition que vos données sont protégées et que l'application fonctionne hors connexion.</li>
+    <li>Touchez <span class="btn">Scanner</span> : le téléphone demande l'accès à la caméra. Touchez <span class="btn">Autoriser</span>.</li>
+    <li>Le menu, en bas de l'écran, comprend quatre rubriques : <strong>Bibliothèque</strong>, <strong>Scanner</strong>, <strong>À compléter</strong> et <strong>Paramètres</strong>. C'est dans <strong>Paramètres</strong> que vous saisirez les clés décrites dans la suite de ce guide.</li>
+  </ol>
+
+  <div class="box ok">
+    <div class="title">Pour vérifier</div>
+    <p>Dans <span class="path">Paramètres <span class="sep">›</span> À propos de l'application</span>, la ligne « Fonctionnement hors connexion » indique « Disponible » et la ligne « Conservation des données » précise que vos données sont « à l'abri de tout effacement automatique ».</p>
+  </div>
+
+  <div class="box tip">
+    <div class="title">Différences sur iPhone</div>
+    <p>L'iPhone ne vibre pas à chaque code lu (le signal sonore demeure) et n'affiche pas les notifications de fin de prêt, réservées à Chrome sur Android. Tout le reste fonctionne de la même manière.</p>
+  </div>
+
+  <h3>Mises à jour</h3>
+  <p>L'application ne se recharge jamais d'elle-même, afin de ne pas interrompre un scan. Lorsqu'une nouvelle version est publiée, un bandeau propose <span class="btn">Mettre à jour</span> ou <span class="btn">Reporter</span>.</p>
+</section>
+
+<!-- ================= 2. PROJET GOOGLE CLOUD ================= -->
+<section class="chapter">
+  <h2><span class="num">2</span>Créer un projet Google Cloud</h2>
+  <p class="chapter-intro">La clé Google Books et les identifiants de sauvegarde se créent dans la console Google Cloud, l'espace où Google distribue l'accès à ses services. Un seul projet suffit pour les deux. Cette étape ne se fait qu'une fois.</p>
+
+  <ol class="steps">
+    <li>Ouvrez la console Google Cloud et connectez-vous avec votre compte Google :
+      <span class="copy">https://console.cloud.google.com/</span></li>
+    <li>À la première visite, choisissez votre pays, acceptez les conditions d'utilisation, puis touchez <span class="btn">Accepter et continuer</span>. Si Google propose un essai gratuit avec carte bancaire, <strong>ignorez-le</strong> : il n'est pas nécessaire.</li>
+    <li>En haut de la page, ouvrez le sélecteur de projet (il indique « Sélectionner un projet ») puis touchez <span class="btn">Nouveau projet</span>.</li>
+    <li>Nommez le projet, par exemple <strong>Ma bibliotheque</strong>, laissez « Zone » sur « Aucune organisation », puis touchez <span class="btn">Créer</span>.</li>
+    <li>Une fois le projet créé, vérifiez qu'il est bien sélectionné : son nom apparaît en haut de la page.</li>
+  </ol>
+
+  <div class="box tip">
+    <div class="title">Langue de la console</div>
+    <p>La console s'affiche dans la langue de votre compte Google. Ce guide donne les intitulés français ; lorsqu'ils peuvent différer, l'intitulé anglais figure entre parenthèses. Le menu principal s'ouvre par l'icône <span class="btn">☰</span>, en haut à gauche ; la barre de recherche, en haut, permet aussi de trouver chaque page par son nom.</p>
+  </div>
+
+  <h3>Activer les trois services utilisés</h3>
+  <p>Un service doit être activé dans le projet avant de pouvoir être employé.</p>
+  <ol class="steps">
+    <li>Ouvrez <span class="path">☰ <span class="sep">›</span> API et services <span class="sep">›</span> Bibliothèque</span> (« Library »).</li>
+    <li>Recherchez <strong>Books API</strong>, ouvrez-la et touchez <span class="btn">Activer</span> (« Enable »).</li>
+    <li>Revenez à la bibliothèque et faites de même pour <strong>Google Drive API</strong>.</li>
+    <li>Faites encore de même pour <strong>Google Picker API</strong>, qui sert au partage d'un lieu avec vos proches.</li>
+  </ol>
+  <p class="small">Si vous ne souhaitez ni sauvegarde ni partage, seule la « Books API » est nécessaire ; mieux vaut toutefois activer les trois dès maintenant.</p>
+</section>
+
+<!-- ================= 3. CLÉ GOOGLE BOOKS ================= -->
+<section class="chapter">
+  <h2><span class="num">3</span>La clé Google Books <span class="pill req" style="font-size:8.5pt;vertical-align:1.5mm">Indispensable</span></h2>
+  <p class="chapter-intro">Depuis novembre 2026, Google Books ne répond plus à aucune demande sans clé. Or il est souvent le seul à connaître les parutions récentes des petits éditeurs : sans elle, ces ouvrages partent dans « À compléter ».</p>
+
+  <h3>Créer la clé</h3>
+  <ol class="steps">
+    <li>Dans le projet créé à la partie 2, ouvrez <span class="path">☰ <span class="sep">›</span> API et services <span class="sep">›</span> Identifiants</span> (« Credentials »).</li>
+    <li>Touchez <span class="btn">+ Créer des identifiants</span> puis <span class="btn">Clé API</span>.</li>
+    <li>Donnez-lui un nom, par exemple <strong>Clé Google Books</strong>.</li>
+    <li>Sous « Restrictions relatives aux applications » (« Application restrictions »), choisissez <strong>Sites Web</strong> (« Websites »), touchez <span class="btn">Ajouter</span> et saisissez exactement :
+      <span class="copy">https://nicha4343.github.io/bibliotheque/*</span>
+      <p class="small">Ainsi, même divulguée, votre clé ne pourra servir qu'à cette application.</p></li>
+    <li>Sous « Restrictions relatives aux API » (« API restrictions »), choisissez <strong>Restreindre la clé</strong> et cochez uniquement <strong>Books API</strong>.</li>
+    <li>Touchez <span class="btn">Créer</span> (ou <span class="btn">Enregistrer</span>). La clé s'affiche : une suite d'une quarantaine de caractères commençant par <code>AIza</code>. Touchez l'icône de copie.</li>
+  </ol>
+  <p class="small">Si la console a créé la clé avant de vous proposer les restrictions, ouvrez-la en touchant son nom dans la liste « Clés API », appliquez les restrictions des étapes 4 et 5, puis touchez <span class="btn">Enregistrer</span>. La clé reste visible à tout moment par <span class="btn">Afficher la clé</span>.</p>
+
+  <h3>La saisir dans l'application</h3>
+  <ol class="steps">
+    <li>Dans l'application, ouvrez <span class="path">Paramètres <span class="sep">›</span> Sources, interrogées simultanément</span>.</li>
+    <li>Collez la clé dans le champ <strong>Clé Google Books</strong> puis touchez <span class="btn">Enregistrer</span>.</li>
+    <li>L'application la vérifie aussitôt, puis recherche de nouveau les ouvrages restés inconnus dans « À compléter ».</li>
+  </ol>
+
+  <div class="box ok">
+    <div class="title">Résultat attendu</div>
+    <p>« Clé enregistrée : Google Books l'accepte. »</p>
+  </div>
+
+  <div class="box warn">
+    <div class="title">Si Google Books la refuse</div>
+    <p>Vérifiez que la clé a été copiée en entier, sans espace, et que l'adresse saisie dans les restrictions est exactement celle indiquée ci-dessus, astérisque compris. Une modification de la clé peut demander cinq minutes avant de s'appliquer : enregistrez-la de nouveau dans l'application après ce délai.</p>
+  </div>
+
+  <h3>Le quota de Google Books</h3>
+  <p>La clé est gratuite et accorde chaque jour un grand nombre de recherches, largement suffisant pour une bibliothèque familiale. Le quota se renouvelle à 9 heures, heure de Paris. S'il était épuisé, l'application poursuivrait avec la BnF et Open Library, et rechercherait d'elle-même les ouvrages restants après le renouvellement.</p>
+</section>
+
+<!-- ================= 4. SAUVEGARDE GOOGLE DRIVE ================= -->
+<section class="chapter">
+  <h2><span class="num">4</span>Les identifiants Google pour la sauvegarde <span class="pill rec" style="font-size:8.5pt;vertical-align:1.5mm">Vivement conseillé</span></h2>
+  <p class="chapter-intro">Sans sauvegarde, votre bibliothèque n'existe que sur votre téléphone : sa perte, ou l'effacement des données du navigateur, la ferait disparaître. Ces identifiants permettent à l'application de copier toutes vos données, photographies comprises, dans un dossier caché de votre Google Drive, réservé à elle seule.</p>
+
+  <h3>4.1 — Présenter l'application à Google</h3>
+  <ol class="steps">
+    <li>Dans le même projet, ouvrez <span class="path">☰ <span class="sep">›</span> API et services <span class="sep">›</span> Écran de consentement OAuth</span>, ou recherchez « Google Auth Platform ». Touchez <span class="btn">Commencer</span> (« Get started »).</li>
+    <li><strong>Informations sur l'application</strong> : nom de l'application, <strong>Ma bibliothèque</strong> ; adresse e-mail d'assistance, la vôtre. Touchez <span class="btn">Suivant</span>.</li>
+    <li><strong>Audience</strong> : choisissez <strong>Externe</strong> (« External »). Touchez <span class="btn">Suivant</span>.</li>
+    <li><strong>Coordonnées</strong> : saisissez de nouveau votre adresse. Touchez <span class="btn">Suivant</span>.</li>
+    <li>Acceptez le règlement relatif aux données utilisateur, puis touchez <span class="btn">Continuer</span> et <span class="btn">Créer</span>.</li>
+  </ol>
+
+  <h3>4.2 — Déclarer les accès à Google Drive</h3>
+  <ol class="steps">
+    <li>Dans le menu de gauche de « Google Auth Platform », ouvrez <strong>Accès aux données</strong> (« Data Access »).</li>
+    <li>Touchez <span class="btn">Ajouter ou supprimer des champs d'application</span> (« Add or remove scopes »).</li>
+    <li>En bas du panneau, dans la zone « Ajouter manuellement des champs d'application » (« Manually add scopes »), collez ces deux lignes :
+      <span class="copy">https://www.googleapis.com/auth/drive.appdata<br>https://www.googleapis.com/auth/drive.file</span></li>
+    <li>Touchez <span class="btn">Ajouter au tableau</span>, vérifiez que les deux lignes sont cochées, touchez <span class="btn">Mettre à jour</span>, puis <span class="btn">Enregistrer</span> en bas de la page.</li>
+  </ol>
+  <p class="small">Le premier accès concerne le dossier caché de la sauvegarde ; le second, les seuls fichiers créés par l'application, nécessaires au partage d'un lieu. L'application ne voit rien d'autre de votre Drive.</p>
+
+  <h3>4.3 — Publier l'application</h3>
+  <ol class="steps">
+    <li>Ouvrez <strong>Audience</strong>. L'état de publication indique « Test » (« Testing »).</li>
+    <li>Touchez <span class="btn">Publier l'application</span> (« Publish app »), puis <span class="btn">Confirmer</span>. L'état devient « En production ».</li>
+  </ol>
+  <div class="box warn">
+    <div class="title">Étape à ne pas oublier</div>
+    <p>En mode « Test », Google retire l'accès au bout de sept jours : la sauvegarde s'arrêterait sans prévenir. La publication ne rend rien public ; elle signifie seulement que l'accès est durable. Les deux accès déclarés ne demandent aucune validation de la part de Google.</p>
+  </div>
+</section>
+
+<section>
+  <h3>4.4 — Créer les identifiants</h3>
+  <ol class="steps">
+    <li>Ouvrez <strong>Clients</strong>, puis touchez <span class="btn">+ Créer un client</span> (« Create client »).</li>
+    <li>Type d'application : <strong>Application Web</strong> (« Web application »). Nom : <strong>Ma bibliothèque</strong>.</li>
+    <li>Sous « URI de redirection autorisés » (« Authorized redirect URIs »), touchez <span class="btn">+ Ajouter un URI</span> et saisissez exactement, barre oblique finale comprise :
+      <span class="copy">https://nicha4343.github.io/bibliotheque/</span>
+      <p class="small">Laissez vide la rubrique « Origines JavaScript autorisées ».</p></li>
+    <li>Touchez <span class="btn">Créer</span>. Une fenêtre affiche deux éléments :
+      <ul style="margin-top:1.5mm">
+        <li>l'<strong>ID client</strong>, qui se termine par <code>.apps.googleusercontent.com</code> ;</li>
+        <li>le <strong>code secret du client</strong>, qui commence par <code>GOCSPX-</code>.</li>
+      </ul></li>
+    <li>Copiez-les tous deux, ou touchez <span class="btn">Télécharger le fichier JSON</span>, <strong>avant de fermer la fenêtre</strong>.</li>
+  </ol>
+
+  <div class="box warn">
+    <div class="title">Le code secret ne s'affiche qu'une fois</div>
+    <p>Une fois la fenêtre fermée, Google n'en montre plus que les quatre derniers caractères. S'il est perdu, ouvrez le client dans « Clients », touchez <span class="btn">Ajouter un code secret</span> (« Add secret ») pour en obtenir un nouveau, puis désactivez et supprimez l'ancien. La prise en compte d'un nouvel identifiant peut demander quelques minutes.</p>
+  </div>
+
+  <h3>4.5 — Connecter l'application à Google Drive</h3>
+  <ol class="steps">
+    <li>Dans l'application, ouvrez <span class="path">Paramètres <span class="sep">›</span> Sauvegarde sur Google Drive</span>.</li>
+    <li>Sous « Identifiants Google », collez l'<strong>ID client</strong> dans « Identifiant du client » et le <strong>code secret</strong> dans « Code secret du client ».</li>
+    <li>Vérifiez que l'« Adresse de redirection à déclarer » affichée par l'application est identique à celle saisie à l'étape 4.4.</li>
+    <li>Touchez <span class="btn">Se connecter à Google Drive</span>. La page de Google s'ouvre : choisissez votre compte.</li>
+    <li>Google indique que « Ma bibliothèque » souhaite accéder à votre compte. <strong>Cochez les deux cases proposées</strong>, puis touchez <span class="btn">Continuer</span>. Vous revenez dans l'application.</li>
+  </ol>
+
+  <div class="box ok">
+    <div class="title">Résultat attendu</div>
+    <p>« Google Drive est connecté : première sauvegarde en cours. » La sauvegarde se fait ensuite d'elle-même : au démarrage, toutes les dix minutes et à la sortie de l'application, si la bibliothèque a changé.</p>
+  </div>
+
+  <div class="box tip">
+    <div class="title">Si Google affiche un avertissement</div>
+    <p>Il peut arriver que Google signale une application « non validée ». Puisqu'il s'agit de la vôtre, touchez <span class="btn">Paramètres avancés</span> (« Advanced »), puis <span class="btn">Accéder à Ma bibliothèque</span>.</p>
+  </div>
+
+  <h3>Restaurer sur un nouveau téléphone</h3>
+  <p>Installez l'application (partie 1), saisissez les mêmes identifiants dans <span class="path">Paramètres <span class="sep">›</span> Sauvegarde sur Google Drive</span>, connectez-vous avec le même compte Google, puis touchez <span class="btn">Restaurer une sauvegarde</span>. Pensez à saisir de nouveau la clé Google Books et, le cas échéant, la clé OpenRouter.</p>
+</section>
+
+<!-- ================= 5. OPENROUTER ================= -->
+<section class="chapter">
+  <h2><span class="num">5</span>La clé OpenRouter <span class="pill opt" style="font-size:8.5pt;vertical-align:1.5mm">Facultatif</span></h2>
+  <p class="chapter-intro">Lorsqu'un ouvrage n'a pas de code-barres, vous photographiez sa couverture pendant le scan. Avec cette clé, un modèle d'intelligence artificielle gratuit, proposé par OpenRouter, lit le titre, l'auteur et l'éditeur sur la photographie : il ne vous reste qu'à confirmer.</p>
+
+  <h3>Créer le compte et la clé</h3>
+  <ol class="steps">
+    <li>Ouvrez le site d'OpenRouter et créez un compte (<span class="btn">Sign in</span>, puis une adresse électronique ou votre compte Google). Aucune carte bancaire ni aucun numéro de téléphone n'est demandé.
+      <span class="copy">https://openrouter.ai/</span></li>
+    <li>Ouvrez la page des clés (l'application y mène aussi par le lien « Créer une clé sur OpenRouter ») :
+      <span class="copy">https://openrouter.ai/settings/keys</span></li>
+    <li>Touchez <span class="btn">Create API Key</span>, nommez-la <strong>Ma bibliothèque</strong>, laissez la limite de crédit vide ou à zéro, puis validez.</li>
+    <li>La clé s'affiche ; elle commence par <code>sk-or-v1-</code>. <strong>Copiez-la aussitôt</strong> : elle ne sera plus montrée en entier.</li>
+  </ol>
+
+  <h3>Autoriser les modèles gratuits</h3>
+  <ol class="steps">
+    <li>Ouvrez les paramètres de confidentialité du compte :
+      <span class="copy">https://openrouter.ai/settings/privacy</span></li>
+    <li>Activez les options qui autorisent les <strong>modèles gratuits</strong> (« free models » ou « free endpoints ») dont les fournisseurs peuvent conserver ou utiliser les données envoyées. Sans cette autorisation, OpenRouter refuse les modèles gratuits.</li>
+  </ol>
+  <div class="box warn">
+    <div class="title">Ce qui est envoyé</div>
+    <p>Seules les photographies des couvertures sont envoyées, jamais le reste de votre bibliothèque. Les fournisseurs des modèles gratuits peuvent néanmoins les conserver : ne photographiez pas de documents personnels par ce moyen.</p>
+  </div>
+
+  <h3>La saisir dans l'application</h3>
+  <ol class="steps">
+    <li>Ouvrez <span class="path">Paramètres <span class="sep">›</span> Lecture des couvertures</span>.</li>
+    <li>Collez la clé dans le champ <strong>Clé OpenRouter</strong> puis touchez <span class="btn">Enregistrer</span>.</li>
+  </ol>
+  <div class="box ok">
+    <div class="title">Résultat attendu</div>
+    <p>« Clé enregistrée : OpenRouter l'accepte. Les couvertures photographiées vont être lues. » Les lectures se font en arrière-plan, jamais pendant un scan ; les résultats apparaissent dans « À compléter ».</p>
+  </div>
+  <p class="small">L'offre gratuite d'OpenRouter permet cinquante lectures par jour. Au-delà, l'application l'indique et reprend d'elle-même lorsque OpenRouter renouvelle ce nombre, en général dans la nuit.</p>
+</section>
+
+<!-- ================= 6. PARTAGE ================= -->
+<section class="chapter">
+  <h2><span class="num">6</span>Partager un lieu avec vos proches</h2>
+  <p class="chapter-intro">Une fois la sauvegarde configurée, vous pouvez partager un lieu, par exemple une maison de campagne, avec des membres de votre famille. Ils consultent ses ouvrages, leurs couvertures et leur emplacement, sans pouvoir les modifier ; le reste de votre bibliothèque, vos lectures, vos notes et vos avis demeurent privés.</p>
+
+  <div class="two">
+    <div class="card">
+      <h3>Vous, qui partagez</h3>
+      <ol class="steps">
+        <li>Ouvrez <span class="path">Paramètres <span class="sep">›</span> Lieux partagés</span>, puis choisissez le lieu.</li>
+        <li>Si l'application le demande, touchez <span class="btn">Autoriser le partage</span> et cochez les cases proposées par Google.</li>
+        <li>Touchez <span class="btn">Partager ce lieu</span>.</li>
+        <li>Saisissez l'adresse Gmail de chaque proche, puis <span class="btn">Inviter</span>.</li>
+        <li>Touchez <span class="btn">Envoyer le lien de l'invitation</span> et adressez-le par message ou courriel.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>Vos proches, invités</h3>
+      <ol class="steps">
+        <li>Installer l'application (partie 1).</li>
+        <li>Ouvrir le lien reçu sur leur téléphone.</li>
+        <li>Toucher <span class="btn">Ouvrir avec Google</span> et se connecter avec l'adresse Gmail invitée.</li>
+        <li>Le lieu apparaît en tête de « Ma bibliothèque », dans « Lieux partagés avec vous ».</li>
+      </ol>
+      <p class="small">Vos proches n'ont aucune clé ni aucun identifiant à créer : ceux du propriétaire voyagent dans le lien. Ils peuvent toutefois saisir leur propre clé Google Books pour cataloguer leurs ouvrages.</p>
+    </div>
+  </div>
+
+  <div class="box warn">
+    <div class="title">Le lien d'invitation est personnel</div>
+    <p>Il contient vos identifiants Google : ne l'envoyez qu'aux personnes que vous invitez, et ne le publiez pas. Seules les adresses invitées peuvent de toute façon ouvrir le lieu.</p>
+  </div>
+</section>
+
+<!-- ================= 7. DÉPANNAGE ================= -->
+<section class="chapter">
+  <h2><span class="num">7</span>En cas de difficulté</h2>
+  <p class="chapter-intro">Les messages les plus fréquents, et la manière d'y remédier.</p>
+
+  <table class="trouble">
+    <thead><tr><th>Ce que vous voyez</th><th>Que faire</th></tr></thead>
+    <tbody>
+      <tr><td>« Google Books ne répond plus sans clé : saisissez la vôtre dans les Paramètres. »</td><td>La clé Google Books n'a pas été saisie : voir la partie 3.</td></tr>
+      <tr><td>« Clé enregistrée, mais Google Books la refuse »</td><td>Vérifier la clé copiée, l'adresse des restrictions (<code>https://nicha4343.github.io/bibliotheque/*</code>) et l'activation de la « Books API ». Attendre cinq minutes, puis enregistrer de nouveau.</td></tr>
+      <tr><td>Google affiche « Erreur 400 : redirect_uri_mismatch »</td><td>L'URI de redirection du client (partie 4.4) doit être exactement <code>https://nicha4343.github.io/bibliotheque/</code>, avec <code>https</code> et la barre oblique finale.</td></tr>
+      <tr><td>Google affiche « Accès bloqué » ou « n'a pas terminé la procédure de validation »</td><td>L'application est encore en mode « Test » : la publier (partie 4.3), puis se connecter de nouveau.</td></tr>
+      <tr><td>« La connexion n'a pu aboutir. Vérifiez l'identifiant et le code secret »</td><td>Recopier l'ID client et le code secret, sans espace. En cas de perte du code secret, en créer un nouveau (partie 4.4).</td></tr>
+      <tr><td>« L'accès à Google Drive n'a pas été accordé »</td><td>Recommencer la connexion en cochant les deux cases proposées par Google.</td></tr>
+      <tr><td>« Google refuse l'accès : reconnectez-vous », au bout d'une semaine</td><td>L'application n'a pas été publiée : voir la partie 4.3, puis toucher <span class="btn">Se reconnecter à Google Drive</span>.</td></tr>
+      <tr><td>« OpenRouter refuse les modèles gratuits avec les paramètres de confidentialité de votre compte »</td><td>Autoriser les modèles gratuits dans <code>openrouter.ai/settings/privacy</code> (partie 5).</td></tr>
+      <tr><td>« Les cinquante lectures gratuites du jour sont faites »</td><td>Rien à faire : la lecture reprendra d'elle-même le lendemain.</td></tr>
+      <tr><td>« L'accès à la caméra a été refusé »</td><td>Autoriser la caméra pour l'application dans les paramètres du navigateur ou du téléphone, puis toucher <span class="btn">Réessayer</span>.</td></tr>
+      <tr><td>L'image du scan reste grise ou floue</td><td>Toucher <span class="btn">Changer de caméra</span>, à côté de la lampe, pour passer à la caméra arrière suivante.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box tip">
+    <div class="title">Récapitulatif des adresses</div>
+    <p>Application : <code>https://nicha4343.github.io/bibliotheque/</code><br>
+    Console Google Cloud : <code>https://console.cloud.google.com/</code><br>
+    Clés OpenRouter : <code>https://openrouter.ai/settings/keys</code><br>
+    Confidentialité OpenRouter : <code>https://openrouter.ai/settings/privacy</code></p>
+  </div>
+</section>
+
+</body>
+</html>
