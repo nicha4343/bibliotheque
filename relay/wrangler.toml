@@ -6,5 +6,5 @@ compatibility_date = "2026-12-01"
 [vars]
 # The app's Google client (public) and the pages allowed to call the relay.
 # GOOGLE_CLIENT_SECRET is set apart: npx wrangler secret put GOOGLE_CLIENT_SECRET
-GOOGLE_CLIENT_ID = ""
+GOOGLE_CLIENT_ID = "150420121093-keaedjdsj08sg48mpdt65ad3he121goh.apps.googleusercontent.com"
 ALLOWED_ORIGINS = "https://nicha4343.github.io,http://localhost:5173,http://localhost:4173"
