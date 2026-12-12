@@ -250,10 +250,10 @@ td.what { font-weight: 650; width: 30%; }
     <li>Dans le projet créé à la partie 2, ouvrez <span class="path">☰ <span class="sep">›</span> API et services <span class="sep">›</span> Identifiants</span> (« Credentials »).</li>
     <li>Touchez <span class="btn">+ Créer des identifiants</span> puis <span class="btn">Clé API</span>.</li>
     <li>Donnez-lui un nom, par exemple <strong>Clé Google Books</strong>.</li>
-    <li>Sous « Restrictions relatives aux applications » (« Application restrictions »), choisissez <strong>Sites Web</strong> (« Websites »), touchez <span class="btn">Ajouter</span> et saisissez exactement :
+    <li>Ouvrez la liste « Sélectionner des restrictions d'API » (« API restrictions ») et cochez uniquement <strong>Books API</strong>. Elle apparaît alors sous « API sélectionnées ».</li>
+    <li>Sous « Restrictions relatives aux applications » (« Application restrictions »), choisissez <strong>Sites Web</strong> (« Websites »). Sous « Restrictions liées aux sites Web », touchez <span class="btn">+ Add</span> (ou <span class="btn">Ajouter</span>) et saisissez exactement :
       <span class="copy">https://nicha4343.github.io/bibliotheque/*</span>
-      <p class="small">Ainsi, même divulguée, votre clé ne pourra servir qu'à cette application.</p></li>
-    <li>Sous « Restrictions relatives aux API » (« API restrictions »), choisissez <strong>Restreindre la clé</strong> et cochez uniquement <strong>Books API</strong>.</li>
+      <p class="small">Ainsi, même divulguée, votre clé ne pourra servir qu'à cette application. Laissé vide, ce champ permettrait à n'importe quel site d'employer votre clé.</p></li>
     <li>Touchez <span class="btn">Créer</span> (ou <span class="btn">Enregistrer</span>). La clé s'affiche : une suite d'une quarantaine de caractères commençant par <code>AIza</code>. Touchez l'icône de copie.</li>
   </ol>
   <p class="small">Si la console a créé la clé avant de vous proposer les restrictions, ouvrez-la en touchant son nom dans la liste « Clés API », appliquez les restrictions des étapes 4 et 5, puis touchez <span class="btn">Enregistrer</span>. La clé reste visible à tout moment par <span class="btn">Afficher la clé</span>.</p>
@@ -276,7 +276,7 @@ td.what { font-weight: 650; width: 30%; }
   </div>
 
   <h3>Le quota de Google Books</h3>
-  <p>La clé est gratuite et accorde chaque jour un grand nombre de recherches, largement suffisant pour une bibliothèque familiale. Le quota se renouvelle à 9 heures, heure de Paris. S'il était épuisé, l'application poursuivrait avec la BnF et Open Library, et rechercherait d'elle-même les ouvrages restants après le renouvellement.</p>
+  <p>La clé est gratuite ; son quota quotidien suffit largement à une bibliothèque familiale et se renouvelle à 9 heures, heure de Paris. Épuisé, il ne bloque rien : l'application poursuit avec la BnF et Open Library.</p>
 </section>
 
 <!-- ================= 4. SAUVEGARDE GOOGLE DRIVE ================= -->
