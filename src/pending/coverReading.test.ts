@@ -6,7 +6,7 @@ import type { ScanSession, Shelf } from '../db/schema';
 import type { ReadCover, ReadOutcome } from '../metadata/openRouter';
 import { createRoom } from '../places/places';
 import { recordNoBarcode, startSession } from '../scan/session';
-import { awaitsReading, currentReading, readItemCover } from './coverReading';
+import { awaitsReading, coverReadingKey, currentReading, readItemCover, readsWithGemini } from './coverReading';
 import { confirmReading, setItemPhoto } from './pending';
 
 let database: LibraryDatabase;
@@ -79,5 +79,15 @@ describe('lecture des couvertures de « À compléter » par OpenRouter', () => 
     await readItemCover(itemId, 'clé', database, read({ title: '', authors: [] }));
     expect(await confirmReading(itemId, database)).toBeUndefined();
     expect(await database.pendingItems.count()).toBe(1);
+  });
+});
+
+describe('clé de lecture des couvertures', () => {
+  it('préfère la clé Gemini à la clé OpenRouter', () => {
+    expect(coverReadingKey({ geminiKey: ' gemini ', openRouterKey: 'openrouter' })).toBe('gemini');
+    expect(coverReadingKey({ geminiKey: '', openRouterKey: ' openrouter ' })).toBe('openrouter');
+    expect(coverReadingKey({ geminiKey: '', openRouterKey: '' })).toBe('');
+    expect(readsWithGemini({ geminiKey: 'gemini' })).toBe(true);
+    expect(readsWithGemini({ geminiKey: '  ' })).toBe(false);
   });
 });

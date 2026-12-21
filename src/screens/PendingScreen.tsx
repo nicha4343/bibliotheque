@@ -9,7 +9,7 @@ import { googleBooksKeyOf } from '../config';
 import type { Id, PendingItem } from '../db/schema';
 import { DEFAULT_SETTINGS, getSettings } from '../db/settings';
 import { useLiveQuery } from '../db/useLiveQuery';
-import { awaitsReading, coverKeyRefused, coverReadingPause, currentReading } from '../pending/coverReading';
+import { awaitsReading, coverKeyRefused, coverReadingKey, coverReadingPause, currentReading, readsWithGemini } from '../pending/coverReading';
 import {
   confirmReading,
   deleteItem,
@@ -102,12 +102,16 @@ export function PendingScreen() {
 
   const photographed = all.some((item) => item.photoBlobId);
   const readingPause = coverReadingPause();
+  const readingKey = coverReadingKey(settings);
   const keyHint: { text: string; link?: { href: string; label: string } } | undefined = !photographed
     ? undefined
-    : !settings.openRouterKey
+    : !readingKey
       ? { text: fr.pending.noKeyHint, link: { href: routeHref('settings'), label: fr.pending.toSettings } }
-      : coverKeyRefused(settings.openRouterKey)
-        ? { text: fr.pending.keyRefusedHint, link: { href: routeHref('settings'), label: fr.pending.toSettings } }
+      : coverKeyRefused(readingKey)
+        ? {
+            text: readsWithGemini(settings) ? fr.pending.geminiKeyRefusedHint : fr.pending.keyRefusedHint,
+            link: { href: routeHref('settings'), label: fr.pending.toSettings },
+          }
         : readingPause?.reason === 'policy'
           ? { text: fr.pending.policyHint, link: { href: OPEN_ROUTER_PRIVACY, label: fr.pending.toPrivacy } }
           : readingPause?.reason === 'daily'
@@ -182,7 +186,7 @@ export function PendingScreen() {
                 item={item}
                 place={places?.byShelfId.get(item.shelfId)?.label}
                 searching={searching.has(item.id)}
-                reading={awaitsReading(item, settings.openRouterKey)}
+                reading={awaitsReading(item, readingKey)}
                 keyless={!googleBooksKeyOf(settings)}
                 onRetry={() => void retry(item)}
                 onConfirm={() => void confirm(item)}

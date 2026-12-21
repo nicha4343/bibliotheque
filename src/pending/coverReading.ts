@@ -1,13 +1,15 @@
 import { liveQuery } from 'dexie';
 import { db, type LibraryDatabase } from '../db/db';
-import type { CoverReading, Id, PendingItem } from '../db/schema';
+import type { CoverReading, Id, PendingItem, Settings } from '../db/schema';
 import { getSettings } from '../db/settings';
+import { readCoverWithGemini } from '../metadata/gemini';
 import { readCoverWithOpenRouter, type ReadOutcome } from '../metadata/openRouter';
 import { isScanning } from '../router';
 
 // The photographs of « À compléter » are read by OpenRouter in the background, one after the other,
 // whatever the screen shown (lot 6): their title, author and publisher wait on the item (screens 3
-// and 4). Never during a scan, which must not slow down; online only, with the user's key.
+// and 4). Never during a scan, which must not slow down; online only, with the user's key: the Gemini
+// key when entered (src/metadata/gemini.ts), otherwise the OpenRouter key.
 
 /** The free models allow 20 requests a minute: one photograph at a time, unhurried. */
 const SPACING_MS = 4000;
@@ -17,7 +19,15 @@ const BUSY_DELAY_MS = 60_000;
 const MAX_FAILURES = 2;
 
 const failures = new Map<Id, number>();
-/** The key OpenRouter refused: nothing is sent until another one is entered. */
+
+/** The key reading the covers: the user's Gemini key, preferred, or the OpenRouter key. */
+export const coverReadingKey = (settings: Pick<Settings, 'geminiKey' | 'openRouterKey'>): string =>
+  settings.geminiKey.trim() || settings.openRouterKey.trim();
+
+/** Whether Gemini reads the covers rather than OpenRouter. */
+export const readsWithGemini = (settings: Pick<Settings, 'geminiKey'>): boolean => settings.geminiKey.trim() !== '';
+
+/** The key Gemini or OpenRouter refused: nothing is sent until another one is entered. */
 let refusedKey: string | undefined;
 /** Why the reading waits, for the screens: the account forbids the free models, or the day's 50 are spent. */
 let pause: { reason: 'policy' } | { reason: 'daily'; until: number } | undefined;
@@ -44,10 +54,10 @@ export const coverReadingPause = (): typeof pause => (pause?.reason === 'daily' 
 export const currentReading = (item: PendingItem): CoverReading | undefined =>
   item.photoBlobId && item.coverReading?.photoBlobId === item.photoBlobId ? item.coverReading : undefined;
 
-/** Whether the photograph of the item waits to be read (never without a key OpenRouter accepts). */
-export const awaitsReading = (item: PendingItem, openRouterKey: string): boolean =>
-  openRouterKey.trim() !== '' &&
-  !coverKeyRefused(openRouterKey) &&
+/** Whether the photograph of the item waits to be read (never without a key accepted, coverReadingKey). */
+export const awaitsReading = (item: PendingItem, key: string): boolean =>
+  key.trim() !== '' &&
+  !coverKeyRefused(key) &&
   !!item.photoBlobId &&
   !currentReading(item) &&
   (failures.get(item.photoBlobId) ?? 0) < MAX_FAILURES;
@@ -107,7 +117,9 @@ function wakeCoverReading(database: LibraryDatabase = db): void {
         wakeAgain = false;
         for (;;) {
           if (isScanning() || !navigator.onLine) break;
-          const key = (await getSettings(database)).openRouterKey.trim();
+          const settings = await getSettings(database);
+          const key = coverReadingKey(settings);
+          const read: Read = readsWithGemini(settings) ? readCoverWithGemini : readCoverWithOpenRouter;
           if (!key || coverKeyRefused(key)) break;
           const waiting = (await database.pendingItems.orderBy('createdAt').toArray()).filter((item) => awaitsReading(item, key));
           const item = waiting.find((candidate) => candidate.id === preferred) ?? waiting[0];
@@ -115,7 +127,7 @@ function wakeCoverReading(database: LibraryDatabase = db): void {
           await wait(Math.max(0, lastRequestAt + SPACING_MS - Date.now()));
           if (isScanning()) break;
           lastRequestAt = Date.now();
-          const outcome = await readItemCover(item.id, key, database).catch((error: unknown): ReadOutcome => {
+          const outcome = await readItemCover(item.id, key, database, read).catch((error: unknown): ReadOutcome => {
             console.error(error);
             return { status: 'failed' };
           });

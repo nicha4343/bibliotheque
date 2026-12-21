@@ -367,6 +367,8 @@ export interface Settings {
   wishListName: string;
   /** Clé OpenRouter of the user (lot 6, empty: none), reading the covers photographed. Kept on the device only. */
   openRouterKey: string;
+  /** Clé Gemini of the user (Google AI Studio, empty: none), preferred to OpenRouter's for the covers. Kept on the device only. */
+  geminiKey: string;
 }
 
 export const SETTINGS_KEY = 'app';

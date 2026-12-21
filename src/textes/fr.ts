@@ -825,7 +825,8 @@ export const fr = {
     confirmLabel: (title: string) => `Confirmer « ${title} »`,
     correct: 'Corriger',
     confirmed: (title: string) => `« ${title} » a été ajouté à votre bibliothèque`,
-    noKeyHint: 'Les couvertures photographiées peuvent être lues automatiquement : saisissez une clé OpenRouter dans les Paramètres.',
+    noKeyHint: 'Les couvertures photographiées peuvent être lues automatiquement : saisissez une clé Gemini ou OpenRouter dans les Paramètres.',
+    geminiKeyRefusedHint: 'Google refuse la clé Gemini saisie : les couvertures ne sont pas lues. Vérifiez-la dans les Paramètres.',
     keyRefusedHint: 'OpenRouter refuse la clé saisie : les couvertures ne sont pas lues. Vérifiez-la dans les Paramètres.',
     policyHint:
       'OpenRouter refuse les modèles gratuits avec les paramètres de confidentialité de votre compte : autorisez-les dans la rubrique « Privacy » du site d’OpenRouter.',
@@ -1188,6 +1189,15 @@ export const fr = {
       'Clé enregistrée, mais Google Books la refuse : vérifiez qu’elle a été copiée en entier et qu’elle autorise ce site.',
     keyUnverified: 'Clé enregistrée. Google Books n’a pu être joint pour la vérifier.',
     openRouterSection: 'Lecture des couvertures',
+    geminiLabel: 'Clé Gemini personnelle',
+    geminiDetail:
+      'Facultative : avec votre propre clé de Google AI Studio, gratuite, les couvertures photographiées sont lues par Gemini, sur un quota réservé à votre compte Google, et non plus par les modèles gratuits d’OpenRouter, souvent saturés. Créez-la dans un projet sans facturation : elle demeure gratuite. Seules les photographies sont envoyées ; votre clé demeure sur cet appareil.',
+    geminiCreate: 'Créer une clé sur Google AI Studio',
+    geminiChecking: 'Vérification auprès de Google…',
+    geminiValid: 'Clé enregistrée : Google l’accepte. Les couvertures photographiées vont être lues par Gemini.',
+    geminiRefused: 'Clé enregistrée, mais Google la refuse : vérifiez qu’elle a été copiée en entier.',
+    geminiUnverified: 'Clé enregistrée. Google n’a pu être joint pour la vérifier.',
+    geminiRemoved: 'Clé supprimée : les couvertures sont de nouveau lues par OpenRouter, si une clé OpenRouter est enregistrée.',
     openRouterLabel: 'Clé OpenRouter',
     openRouterDetail:
       'Les couvertures photographiées des ouvrages à compléter sont lues par un modèle gratuit d’OpenRouter : titre, auteur, éditeur ; cinquante lectures par jour au plus. Seules les photographies sont envoyées ; les fournisseurs des modèles gratuits peuvent les conserver.',

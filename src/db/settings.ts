@@ -14,6 +14,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   loanCalendar: false,
   wishListName: '',
   openRouterKey: '',
+  geminiKey: '',
 };
 
 /**
