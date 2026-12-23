@@ -825,12 +825,15 @@ export const fr = {
     confirmLabel: (title: string) => `Confirmer « ${title} »`,
     correct: 'Corriger',
     confirmed: (title: string) => `« ${title} » a été ajouté à votre bibliothèque`,
-    noKeyHint: 'Les couvertures photographiées peuvent être lues automatiquement : saisissez une clé OpenRouter dans les Paramètres.',
+    noKeyHint: 'Les couvertures photographiées peuvent être lues automatiquement : connectez OpenRouter ou saisissez une clé Gemini dans les Paramètres.',
+    geminiKeyRefusedHint: 'Google refuse la clé Gemini saisie : les couvertures ne sont pas lues. Vérifiez-la dans les Paramètres.',
     keyRefusedHint: 'OpenRouter refuse la clé saisie : les couvertures ne sont pas lues. Vérifiez-la dans les Paramètres.',
     policyHint:
       'OpenRouter refuse les modèles gratuits avec les paramètres de confidentialité de votre compte : autorisez-les dans la rubrique « Privacy » du site d’OpenRouter.',
     toPrivacy: 'Ouvrir les paramètres de confidentialité d’OpenRouter',
     dailyHint: 'Les cinquante lectures gratuites du jour sont faites : la lecture reprendra d’elle-même lorsque OpenRouter les renouvellera, en général dans la nuit.',
+    busyHint: 'OpenRouter est saturé ou ne répond pas : la lecture des couvertures est tentée de nouveau chaque minute.',
+    geminiBusyHint: 'Gemini est saturé ou ne répond pas : la lecture des couvertures est tentée de nouveau chaque minute.',
     toSettings: 'Ouvrir les Paramètres',
     retry: 'Rechercher de nouveau',
     retrying: 'Recherche…',
@@ -1176,7 +1179,7 @@ export const fr = {
     lastSource: 'Au moins une source doit demeurer active.',
     keyLabel: 'Clé Google Books',
     keyDetail:
-      'Indispensable : sans clé, Google Books ne répond plus du tout, alors qu’il est souvent seul à connaître les parutions récentes des petits éditeurs. Votre clé, gratuite, demeure sur cet appareil.',
+      'Indispensable : sans clé, Google Books ne répond plus du tout, alors qu’il est souvent seul à connaître les parutions récentes des petits éditeurs. Votre clé, gratuite, est conservée sur cet appareil et, si vous l’avez activée, dans votre sauvegarde Google Drive.',
     keyLabelOwn: 'Clé Google Books personnelle',
     keyDetailOwn:
       'Facultative : l’application interroge Google Books avec sa propre clé, commune à tous ses utilisateurs. Saisissez la vôtre seulement si Google Books cesse de répondre avant la fin de la journée.',
@@ -1188,6 +1191,15 @@ export const fr = {
       'Clé enregistrée, mais Google Books la refuse : vérifiez qu’elle a été copiée en entier et qu’elle autorise ce site.',
     keyUnverified: 'Clé enregistrée. Google Books n’a pu être joint pour la vérifier.',
     openRouterSection: 'Lecture des couvertures',
+    geminiLabel: 'Clé Gemini personnelle',
+    geminiDetail:
+      'Facultative, si OpenRouter ne répond plus. Réservée aux personnes majeures : Google exige d’avoir 18 ans. Avec votre propre clé de Google AI Studio, gratuite, les couvertures photographiées sont lues par Gemini, sur un quota réservé à votre compte Google, et non plus par les modèles gratuits d’OpenRouter, souvent saturés. Créez-la dans un projet sans facturation : elle demeure gratuite. Seules les photographies sont envoyées ; votre clé est conservée sur cet appareil et, si vous l’avez activée, dans votre sauvegarde Google Drive.',
+    geminiCreate: 'Créer une clé sur Google AI Studio',
+    geminiChecking: 'Vérification auprès de Google…',
+    geminiValid: 'Clé enregistrée : Google l’accepte. Les couvertures photographiées vont être lues par Gemini.',
+    geminiRefused: 'Clé enregistrée, mais Google la refuse : vérifiez qu’elle a été copiée en entier.',
+    geminiUnverified: 'Clé enregistrée. Google n’a pu être joint pour la vérifier.',
+    geminiRemoved: 'Clé supprimée : les couvertures sont de nouveau lues par OpenRouter, si une clé OpenRouter est enregistrée.',
     openRouterLabel: 'Clé OpenRouter',
     openRouterDetail:
       'Les couvertures photographiées des ouvrages à compléter sont lues par un modèle gratuit d’OpenRouter : titre, auteur, éditeur ; cinquante lectures par jour au plus. Seules les photographies sont envoyées ; les fournisseurs des modèles gratuits peuvent les conserver.',
@@ -1201,7 +1213,7 @@ export const fr = {
     openRouterValid: 'Clé enregistrée : OpenRouter l’accepte. Les couvertures photographiées vont être lues.',
     openRouterRefused: 'Clé enregistrée, mais OpenRouter la refuse : vérifiez-la.',
     openRouterUnverified: 'Clé enregistrée. OpenRouter n’a pu être joint pour la vérifier.',
-    openRouterRemoved: 'Clé supprimée : les couvertures ne seront plus lues.',
+    openRouterRemoved: 'Clé supprimée : OpenRouter ne lira plus les couvertures.',
     keyRemoved: 'Clé supprimée : Google Books est interrogé sans clé.',
     keyRetrying: 'Nouvelle recherche des ISBN inconnus…',
     keyFound: (value: number) =>

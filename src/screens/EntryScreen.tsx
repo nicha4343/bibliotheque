@@ -6,7 +6,7 @@ import { db } from '../db/db';
 import type { Id, PendingItem } from '../db/schema';
 import { DEFAULT_SETTINGS, getSettings } from '../db/settings';
 import { useLiveQuery } from '../db/useLiveQuery';
-import { awaitsReading, currentReading, preferCoverReading } from '../pending/coverReading';
+import { awaitsReading, coverReadingKey, currentReading, preferCoverReading } from '../pending/coverReading';
 import { EditionSearch } from '../pending/EditionSearch';
 import { completeItem, joinAuthors, listPendingItems, parseAuthors, setItemPhoto } from '../pending/pending';
 import { useCoverReadingChanges } from '../pending/useCoverReading';
@@ -55,7 +55,7 @@ export function EntryScreen({ itemId }: { itemId?: string | undefined }) {
   useCoverReadingChanges();
   // Lot 6: what OpenRouter read on the photograph of the item.
   const reading = item ? currentReading(item) : undefined;
-  const readingPending = item ? awaitsReading(item, settings.openRouterKey) : false;
+  const readingPending = item ? awaitsReading(item, coverReadingKey(settings)) : false;
 
   useEffect(() => {
     document.title = fr.app.documentTitle(fr.entry.title);

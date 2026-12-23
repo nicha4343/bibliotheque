@@ -357,7 +357,7 @@ export interface Settings {
   sources: Record<MetadataProvider, boolean>;
   /** Lecture hors connexion: keep scanned codes and search them once the network is back. */
   offlineScanning: boolean;
-  /** Clé Google Books of the user (empty: none). Kept on the device only, never in the repository. */
+  /** Clé Google Books of the user (empty: none). Kept on the device and in the Google Drive backup, never in the repository. */
   googleBooksKey: string;
   /** Notification à l’échéance d’un prêt (Android: periodic background sync of the service worker). */
   loanNotifications: boolean;
@@ -365,8 +365,10 @@ export interface Settings {
   loanCalendar: boolean;
   /** Name shown at the top of the shared wish list (empty: none). */
   wishListName: string;
-  /** Clé OpenRouter of the user (lot 6, empty: none), reading the covers photographed. Kept on the device only. */
+  /** Clé OpenRouter of the user (lot 6, empty: none), reading the covers photographed. Kept on the device, and in the Google Drive backup like every setting. */
   openRouterKey: string;
+  /** Clé Gemini of the user (Google AI Studio, empty: none), preferred to OpenRouter's for the covers. Kept on the device, and in the Google Drive backup like every setting. */
+  geminiKey: string;
 }
 
 export const SETTINGS_KEY = 'app';

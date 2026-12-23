@@ -56,7 +56,8 @@ export interface ReadCover {
   seriesIndex?: number;
 }
 
-const PROMPT = [
+/** What is asked of the model reading a cover: OpenRouter's, or Gemini's (src/metadata/gemini.ts). */
+export const COVER_PROMPT = [
   'This photograph shows the front cover of a book (possibly a comic, or its spine or title page).',
   'Read what is printed on it, in the language printed on the cover:',
   '- title: the title of the book, without the series name when the series is printed apart, without the name of the collection;',
@@ -77,7 +78,7 @@ export function coverRequest(model: string, jpegBase64: string): unknown {
       {
         role: 'user',
         content: [
-          { type: 'text', text: PROMPT },
+          { type: 'text', text: COVER_PROMPT },
           { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${jpegBase64}` } },
         ],
       },
@@ -98,6 +99,11 @@ export function parseCoverAnswer(json: unknown): ReadCover | undefined {
       : Array.isArray(content)
         ? content.map((chunk: unknown) => (isObject(chunk) && typeof chunk.text === 'string' ? chunk.text : '')).join('')
         : '';
+  return parseCoverText(written);
+}
+
+/** The JSON object written by a model about a cover, whatever surrounds it. */
+export function parseCoverText(written: string): ReadCover | undefined {
   const start = written.indexOf('{');
   const end = written.lastIndexOf('}');
   if (start === -1 || end < start) return undefined;
@@ -131,7 +137,7 @@ export type ReadOutcome =
   | { status: 'policy' }
   | { status: 'failed' };
 
-async function base64(blob: Blob): Promise<string> {
+export async function base64(blob: Blob): Promise<string> {
   const bytes = new Uint8Array(await blob.arrayBuffer());
   let binary = '';
   for (let index = 0; index < bytes.length; index += 0x8000) binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
