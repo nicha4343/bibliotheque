@@ -115,6 +115,10 @@ beforeEach(async () => {
   candide = {
     ...newBook({ isbn13: '9782070413799', title: 'Candide', authors: ['Voltaire'], tags: ['Conte'] }),
     price: 8.5,
+    genre: 'essay',
+    genreChosen: true,
+    genreCheckedAt: 1,
+    genreAskedAt: 2,
     cover: { source: 'user', blobId: 'photo-candide' },
   };
   lotus = {
@@ -156,6 +160,9 @@ describe('contenu d’un lieu partagé', () => {
     expect(built?.contents.copies).toHaveLength(2);
     const shared = built?.contents.books.find((book) => book.id === candide.id);
     expect(shared?.price).toBeUndefined();
+    // The genre is shared, not how it was given.
+    expect(shared?.genre).toBe('essay');
+    expect(Object.keys(shared ?? {}).filter((key) => key.startsWith('genre'))).toEqual(['genre']);
     expect(shared?.cover).toEqual({ source: 'user', blobId: 'photo-candide' });
     // An automatic cover travels as its address: each guest downloads it.
     expect(built?.contents.books.find((book) => book.id === lotus.id)?.cover).toEqual({

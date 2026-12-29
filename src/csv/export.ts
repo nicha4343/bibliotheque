@@ -1,6 +1,7 @@
 import { NO_READING, readingsByBook, type ReadingFields } from '../books/readings';
 import { db, type LibraryDatabase } from '../db/db';
 import type { Book, Copy, Id, Reading, ReadingStatus, Timestamp } from '../db/schema';
+import { genreOf } from '../genres/genres';
 import { sortKey } from '../library/filter';
 import { joinAuthors } from '../pending/pending';
 import { loadPlaces, type PlaceIndex } from '../places/places';
@@ -32,6 +33,7 @@ const COLUMNS: readonly Column[] = [
   'addedAt',
   'note',
   'price',
+  'genre',
 ];
 
 const STATUS_TEXTS: Record<ReadingStatus, string> = { read: fr.csv.statusRead, toread: fr.csv.statusToRead };
@@ -48,6 +50,7 @@ export function isoDate(timestamp: Timestamp): string {
 
 function rowOf(book: Book, reading: ReadingFields, copy: Copy | undefined, places: PlaceIndex): string[] {
   const place = copy ? places.byShelfId.get(copy.shelfId) : undefined;
+  const genre = genreOf(book);
   const values: Record<Column, string> = {
     title: book.title,
     authors: joinAuthors(book.authors),
@@ -68,6 +71,7 @@ function rowOf(book: Book, reading: ReadingFields, copy: Copy | undefined, place
     addedAt: isoDate(copy?.addedAt ?? book.createdAt),
     note: copy?.note ?? '',
     price: book.price === undefined ? '' : formatCsvPrice(book.price),
+    genre: genre ? fr.genres.names[genre] : '',
   };
   return COLUMNS.map((column) => values[column]);
 }

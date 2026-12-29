@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkGeminiKey, GEMINI_MODELS, geminiRequest, parseGeminiAnswer, readCoverWithGemini } from './gemini';
+import { checkGeminiKey, GEMINI_MODELS, geminiRequest, genresPrompt, genresWithGemini, parseGeminiAnswer, readCoverWithGemini } from './gemini';
 
 const urlOf = (input: RequestInfo | URL) => (typeof input === 'string' ? input : input instanceof URL ? input.href : input.url);
 
@@ -79,5 +79,30 @@ describe('lecture des couvertures par Gemini', () => {
     expect(await checkGeminiKey('clé', () => Promise.resolve(error(400, 'API key not valid.')))).toBe('refused');
     expect(await checkGeminiKey('clé', () => Promise.resolve(error(500)))).toBe('unverified');
     expect(await checkGeminiKey('clé', () => Promise.reject(new TypeError('Failed to fetch')))).toBe('unverified');
+  });
+});
+
+describe('genres demandés à Gemini', () => {
+  const books = [
+    { title: 'Pars vite et reviens tard', authors: ['Fred Vargas'] },
+    { title: 'Carnet', authors: [] },
+  ];
+
+  it('n’envoie que les titres et les auteurs, numérotés', () => {
+    expect(genresPrompt(books)).toContain('1. "Pars vite et reviens tard", "Fred Vargas"\n2. "Carnet", ""');
+  });
+
+  it('ne retient que les genres de la liste', async () => {
+    const { fetchImpl } = gemini(() => answer('```json\n{"1": "crime", "2": "western"}\n```'));
+    expect(await genresWithGemini(books, 'clé', fetchImpl)).toEqual({ status: 'answered', value: ['crime', undefined] });
+  });
+
+  it('essaie l’autre modèle quand la réponse est illisible', async () => {
+    const { fetchImpl, asked } = gemini(
+      () => answer('Je ne sais pas.'),
+      () => answer('{"1": "crime", "2": ""}'),
+    );
+    expect((await genresWithGemini(books, 'clé', fetchImpl)).status).toBe('answered');
+    expect(asked).toEqual(GEMINI_MODELS);
   });
 });

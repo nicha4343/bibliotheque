@@ -78,6 +78,16 @@ export interface Book {
   seriesIndex?: number;
   /** The BnF was asked for the series of this book, once (see series/completion.ts). */
   seriesCheckedAt?: Timestamp;
+  /**
+   * Lot 19: identifier of a genre of src/genres/genres.ts, read by genreOf. Given by the sources, or chosen by
+   * the user (genreChosen), and then never changed by a source; absent and chosen: « Sans genre », on purpose.
+   */
+  genre?: string;
+  genreChosen?: true;
+  /** The BnF and Open Library were asked for the genre of this book, once (see genres/completion.ts). */
+  genreCheckedAt?: Timestamp;
+  /** Gemini was asked for it, once, with the key of the user (see genres/completion.ts). */
+  genreAskedAt?: Timestamp;
   /** Prix d’achat of one copy, in euros (lot 5, insurance inventory). */
   price?: number;
   cover?: Cover;
@@ -147,6 +157,8 @@ export interface CoverReading {
   publisher?: string;
   seriesName?: string;
   seriesIndex?: number;
+  /** Proposed by the model among the genres of the list (lot 19). */
+  genre?: string;
 }
 
 export interface ScanSessionCounts {
@@ -319,6 +331,8 @@ export interface BookMetadata {
   language?: string;
   seriesName?: string;
   seriesIndex?: number;
+  /** Lot 19: deduced from what every source says of the book (src/genres/translate.ts). */
+  genre?: string;
   coverUrls?: { provider: MetadataProvider; url: string }[];
   /** Sources that answered; empty when the ISBN is unknown everywhere. */
   providers: MetadataProvider[];

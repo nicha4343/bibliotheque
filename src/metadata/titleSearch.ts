@@ -1,4 +1,6 @@
 import type { MetadataProvider } from '../db/schema';
+import type { Genre } from '../genres/genres';
+import { genreFrom } from '../genres/translate';
 import { toIsbn13 } from '../isbn/isbn';
 import { foldText } from '../library/filter';
 import { googleBooksPause, waitGoogleBooksTurn } from './search';
@@ -19,6 +21,8 @@ export interface FoundEdition {
   coverUrl?: string;
   /** « fr », « en »…: French editions come first. */
   language?: string;
+  /** Lot 19: deduced from what the source says of the edition. */
+  genre?: Genre;
 }
 
 const RESULTS_PER_SOURCE = 10;
@@ -65,6 +69,8 @@ function edition(record: SourceRecord | undefined, extra: { title?: string | und
   if (record.coverUrl) found.coverUrl = record.coverUrl;
   if (record.language) found.language = record.language;
   if (extra.isbn13) found.isbn13 = extra.isbn13;
+  const genre = genreFrom(record.genreClues ?? {});
+  if (genre) found.genre = genre;
   return found;
 }
 

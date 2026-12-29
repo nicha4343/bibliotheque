@@ -1,4 +1,6 @@
 import type { Book, BookMetadata, MetadataProvider } from '../db/schema';
+import { genreFrom, mergeClues } from '../genres/translate';
+import { genreOf } from '../genres/genres';
 import type { SourceRecord } from './sources';
 
 export const isUsable = (record: SourceRecord | undefined): record is SourceRecord => Boolean(record?.title);
@@ -26,10 +28,16 @@ export function mergeRecords(isbn13: string, records: readonly SourceRecord[]): 
     .sort((a, b) => COVER_ORDER.indexOf(a.provider) - COVER_ORDER.indexOf(b.provider))
     .map((record) => ({ provider: record.provider, url: record.coverUrl }));
   if (covers.length > 0) merged.coverUrls = covers;
+  // The genre is judged on what every source says, not on the first to answer.
+  const genre = genreFrom(mergeClues(records.filter(isUsable).map((record) => record.genreClues)));
+  if (genre) merged.genre = genre;
   return merged;
 }
 
-/** Book fields taken from metadata, for a new notice. */
+/**
+ * Book fields taken from metadata, for a new notice. The genre is left to completeBook, called once every
+ * source has answered: the first one alone may be mistaken.
+ */
 export function bookFieldsFromMetadata(metadata: BookMetadata): Pick<Book, 'title' | 'authors'> & Partial<Book> {
   const fields: Pick<Book, 'title' | 'authors'> & Partial<Book> = {
     isbn13: metadata.isbn13,
@@ -57,5 +65,6 @@ export function completeBook(book: Book, metadata: BookMetadata): Partial<Book> 
   for (const field of ['isbn10', 'publisher', 'year', 'language', 'seriesName', 'seriesIndex'] as const) {
     if (book[field] === undefined && fields[field] !== undefined) (changes as Record<string, unknown>)[field] = fields[field];
   }
+  if (metadata.genre && !book.genreChosen && !genreOf(book)) changes.genre = metadata.genre;
   return Object.keys(changes).length > 0 ? changes : undefined;
 }

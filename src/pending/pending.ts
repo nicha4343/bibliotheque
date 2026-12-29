@@ -2,6 +2,8 @@ import { db, type LibraryDatabase } from '../db/db';
 import { newId } from '../db/ids';
 import type { Book, BookMetadata, Cover, CoverReading, Id, PendingItem } from '../db/schema';
 import { getSettings } from '../db/settings';
+import { completeGenresSoon } from '../genres/completion';
+import { genreOf, type Genre } from '../genres/genres';
 import { bookFieldsFromMetadata } from '../metadata/merge';
 import { attachAutoCover, completeFromMetadata, findMetadata } from '../scan/lookups';
 import { newBook, newCopy } from '../scan/session';
@@ -71,6 +73,8 @@ export interface EntryFields {
   /** Read on the cover by OpenRouter (lot 6). */
   seriesName?: string | undefined;
   seriesIndex?: number | undefined;
+  /** Lot 19: chosen by the user, or proposed and confirmed by them. */
+  genre?: Genre | undefined;
 }
 
 /** « Enregistrer » on screen 4. Returns the notice, or undefined when the item no longer exists. */
@@ -86,7 +90,13 @@ export async function completeItem(
   if (entry.publisher.trim()) fields.publisher = entry.publisher.trim();
   if (entry.seriesName?.trim()) fields.seriesName = entry.seriesName.trim();
   if (entry.seriesName?.trim() && entry.seriesIndex) fields.seriesIndex = entry.seriesIndex;
-  return resolveItem(item, fields, shelfId, database);
+  if (entry.genre) {
+    fields.genre = entry.genre;
+    fields.genreChosen = true;
+  }
+  const bookId = await resolveItem(item, fields, shelfId, database);
+  if (!entry.genre) completeGenresSoon();
+  return bookId;
 }
 
 /** What « Confirmer » records (screen 3): what OpenRouter read on the cover. */
@@ -97,6 +107,7 @@ export function readingEntry(reading: CoverReading): EntryFields {
     publisher: reading.publisher ?? '',
     seriesName: reading.seriesName,
     seriesIndex: reading.seriesIndex,
+    genre: genreOf(reading),
   };
 }
 

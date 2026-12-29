@@ -1,5 +1,6 @@
 import { isbn13To10 } from '../isbn/isbn';
 import type { MetadataProvider } from '../db/schema';
+import type { GenreClues } from '../genres/translate';
 
 /** What one source knows about an ISBN. A record without a title is not usable. */
 export interface SourceRecord {
@@ -13,6 +14,8 @@ export interface SourceRecord {
   seriesIndex?: number;
   isbn10?: string;
   coverUrl?: string;
+  /** Codes and words that may tell the genre, in the source's own way (lot 19). */
+  genreClues?: GenreClues;
 }
 
 /**
@@ -78,6 +81,12 @@ const withoutEmpty = (record: SourceRecord): SourceRecord =>
     Object.entries(record).filter(([, value]) => value !== undefined && !(Array.isArray(value) && value.length === 0)),
   ) as unknown as SourceRecord;
 
+/** Clues without their empty lists; undefined when none is left. */
+function genreClues(clues: GenreClues): GenreClues | undefined {
+  const kept = Object.entries(clues).filter(([, value]) => value !== undefined && !(Array.isArray(value) && value.length === 0));
+  return kept.length > 0 ? Object.fromEntries(kept) : undefined;
+}
+
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 
 const stringsOf = (value: unknown): string[] =>
@@ -105,6 +114,7 @@ export function googleBooksVolume(item: unknown): SourceRecord | undefined {
     language: languageOf(info.language),
     isbn10: clean(isbn10),
     coverUrl: thumbnail?.replace(/^http:/, 'https:').replace('&edge=curl', ''),
+    genreClues: genreClues({ subjects: stringsOf(info.categories) }),
   });
 }
 
@@ -115,6 +125,7 @@ export function parseOpenLibrary(json: unknown): SourceRecord | undefined {
   const names = (list: unknown) => stringsOf(Array.isArray(list) ? list.filter(isObject).map((item) => item.name) : []);
   const identifiers = isObject(entry.identifiers) ? entry.identifiers : {};
   const cover = isObject(entry.cover) ? entry.cover : {};
+  const classifications = isObject(entry.classifications) ? entry.classifications : {};
   return withoutEmpty({
     provider: 'openLibrary',
     title: clean(entry.title),
@@ -123,6 +134,7 @@ export function parseOpenLibrary(json: unknown): SourceRecord | undefined {
     year: yearOf(entry.publish_date),
     isbn10: stringsOf(identifiers.isbn_10)[0],
     coverUrl: clean(cover.large ?? cover.medium),
+    genreClues: genreClues({ subjects: names(entry.subjects), dewey: stringsOf(classifications.dewey_decimal_class) }),
   });
 }
 
@@ -176,6 +188,34 @@ export function parseBnf(xml: string): SourceRecord | undefined {
   return bnfRecord(unimarcRecords(xml)[0] ?? []);
 }
 
+/**
+ * What a record of the BnF says of the genre (lot 19): its classification (686), Dewey (676), the form of the
+ * work (608), its collection (225), its subjects (606), its publisher, and its public (17th character of 100).
+ */
+export function bnfGenreClues(fields: readonly UnimarcField[]): GenreClues | undefined {
+  const values = (tag: string, codes: string, accepted: (field: UnimarcField) => boolean = () => true) =>
+    fields
+      .filter((field) => field.tag === tag && accepted(field))
+      .map((field) => clean(field.subfields.filter((subfield) => codes.includes(subfield.code)).map((subfield) => subfield.value).join(' / ')))
+      .filter((value) => value !== undefined);
+  const audience = fields.find((field) => field.tag === '100')?.subfields.find((subfield) => subfield.code === 'a')?.value[17];
+  const year = yearOf(unimarcValue(fields, '210', 'd') ?? unimarcValue(fields, '214', 'd'));
+  const clues: GenreClues = {
+    bnf: values('686', 'a', (field) => field.subfields.some(({ code, value }) => code === '2' && value.includes('Bibliographie nationale'))),
+    dewey: values('676', 'a'),
+    forms: values('608', 'a'),
+    collections: values('225', 'ai'),
+    subjects: values('606', 'ax'),
+  };
+  const publishers = [...values('210', 'c'), ...values('214', 'c')];
+  if (publishers.length > 0) clues.publishers = publishers;
+  // a to c: children; k and m: adults. Others (d and e, the teenagers) are given to classics as well.
+  if (audience && 'abc'.includes(audience)) clues.audience = 'young';
+  if (audience && 'km'.includes(audience)) clues.audience = 'adult';
+  if (year) clues.year = year;
+  return genreClues(clues);
+}
+
 /** One UNIMARC record of the BnF (also the results of a search by title, see titleSearch.ts). */
 export function bnfRecord(fields: readonly UnimarcField[]): SourceRecord | undefined {
   if (fields.length === 0) return undefined;
@@ -205,5 +245,6 @@ export function bnfRecord(fields: readonly UnimarcField[]): SourceRecord | undef
     seriesName: sub('461', 't'),
     seriesIndex,
     isbn10: isbn10 && /^\d{9}[\dX]$/.test(isbn10) ? isbn10 : undefined,
+    genreClues: bnfGenreClues(fields),
   });
 }

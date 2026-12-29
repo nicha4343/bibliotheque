@@ -13,7 +13,7 @@ import { NO_READING, type ReadingFields } from './readings';
 // Changes made on the book sheet (screen 6).
 
 export type BookChanges = Partial<
-  Pick<Book, 'title' | 'authors' | 'publisher' | 'year' | 'seriesName' | 'seriesIndex' | 'price'>
+  Pick<Book, 'title' | 'authors' | 'publisher' | 'year' | 'seriesName' | 'seriesIndex' | 'genre' | 'genreChosen' | 'price'>
 >;
 
 /** An empty optional field is removed from the notice. */

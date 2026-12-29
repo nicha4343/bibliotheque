@@ -1,5 +1,6 @@
 import { NO_READING, readingsByBook, type ReadingFields } from '../books/readings';
 import type { Book, Copy, Id, Loan, Reading, ReadingStatus } from '../db/schema';
+import { genreOf, type Genre } from '../genres/genres';
 
 /** « Éléphant » → « elephant »: comparisons ignore case and accents. */
 export function foldText(text: string): string {
@@ -100,6 +101,12 @@ export function matchesPlace(entry: LibraryEntry, place: PlaceFilter): boolean {
       return present.some((copy) => copy.shelfId === place.shelfId);
   }
 }
+
+/** A genre of the list (lot 19), or « Sans genre ». */
+export type GenreFilter = 'all' | 'none' | Genre;
+
+export const matchesGenre = (entry: LibraryEntry, genre: GenreFilter): boolean =>
+  genre === 'all' || (genreOf(entry.book) ?? 'none') === genre;
 
 /** Reading status, or « Prêtés » (lot 4): at least one copy lent. */
 export type StatusFilter = 'all' | ReadingStatus | 'lent';

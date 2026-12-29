@@ -1,5 +1,6 @@
 import type { ReadingFields } from '../books/readings';
 import type { Book, Timestamp } from '../db/schema';
+import { GENRES, type Genre } from '../genres/genres';
 import { cleanIsbn, isValidIsbn10, toIsbn13 } from '../isbn/isbn';
 import { foldText } from '../library/filter';
 import { parseAuthors } from '../pending/pending';
@@ -22,7 +23,7 @@ export interface ImportedCopy {
 /** The notice and, apart from it, the reading (« Ma lecture ») given by the row. */
 export type ImportedFields = Pick<Book, 'title' | 'authors' | 'tags'> &
   ReadingFields &
-  Partial<Pick<Book, 'isbn13' | 'isbn10' | 'publisher' | 'year' | 'language' | 'seriesName' | 'seriesIndex' | 'price'>>;
+  Partial<Pick<Book, 'isbn13' | 'isbn10' | 'publisher' | 'year' | 'language' | 'seriesName' | 'seriesIndex' | 'genre' | 'genreChosen' | 'price'>>;
 
 export interface ImportedBook {
   fields: ImportedFields;
@@ -78,6 +79,12 @@ export function parsePrice(value: string): number | undefined {
   const text = value.replace(/[\s€$£]|EUR|USD/gi, '').replace(',', '.');
   if (!/^\d+(?:\.\d{1,2})?$/.test(text)) return undefined;
   return Math.round(Number(text) * 100) / 100;
+}
+
+/** « Bandes dessinées » → comics; a name that is not one of the list is ignored. */
+function readGenre(value: string): Genre | undefined {
+  const key = headerKey(value);
+  return key ? GENRES.find((genre) => headerKey(fr.genres.names[genre]) === key) : undefined;
 }
 
 function readTags(value: string): string[] {
@@ -148,6 +155,11 @@ function readAppRow(cell: Cells): ImportedBook {
   if (cell(APP.volume) && Number.isFinite(seriesIndex)) fields.seriesIndex = seriesIndex;
   const price = parsePrice(cell(APP.price));
   if (price !== undefined) fields.price = price;
+  const genre = readGenre(cell(APP.genre));
+  if (genre) {
+    fields.genre = genre;
+    fields.genreChosen = true;
+  }
 
   const copy: ImportedCopy = {};
   const site = cell(APP.site);

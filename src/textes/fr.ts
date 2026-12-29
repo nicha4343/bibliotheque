@@ -268,6 +268,29 @@ export const fr = {
     price: (amount: string) => `Prix d’achat : ${amount}`,
   },
 
+  /** Lot 19. The list itself, and how to change it: src/genres/genres.ts. */
+  genres: {
+    names: {
+      literature: 'Littérature',
+      crime: 'Policier',
+      sciFi: 'Science-fiction et fantasy',
+      comics: 'Bandes dessinées',
+      children: 'Jeunesse',
+      history: 'Histoire',
+      essay: 'Essai',
+      religion: 'Religion',
+      practical: 'Pratique',
+      arts: 'Arts',
+    },
+    none: 'Sans genre',
+    all: 'Tous les genres',
+    label: 'Genre',
+    /** On the sheet of a book without a genre. */
+    choose: 'Choisir un genre',
+    /** On the sheet of a book, and read by screen readers on the filter. */
+    named: (genre: string) => `Genre : ${genre}`,
+  },
+
   common: {
     close: 'Fermer',
     cancel: 'Annuler',
@@ -1197,7 +1220,7 @@ export const fr = {
     openRouterSection: 'Lecture des couvertures',
     geminiLabel: 'Clé Gemini personnelle',
     geminiDetail:
-      'Facultative, si OpenRouter ne répond plus. Réservée aux personnes majeures : Google exige d’avoir 18 ans. Avec votre propre clé de Google AI Studio, gratuite, les couvertures photographiées sont lues par Gemini, sur un quota réservé à votre compte Google, et non plus par les modèles gratuits d’OpenRouter, souvent saturés. Créez-la dans un projet sans facturation : elle demeure gratuite. Seules les photographies sont envoyées ; votre clé est conservée sur cet appareil et, si vous l’avez activée, dans votre sauvegarde Google Drive.',
+      'Facultative, si OpenRouter ne répond plus. Réservée aux personnes majeures : Google exige d’avoir 18 ans. Avec votre propre clé de Google AI Studio, gratuite, les couvertures photographiées sont lues par Gemini, sur un quota réservé à votre compte Google, et non plus par les modèles gratuits d’OpenRouter, souvent saturés. Créez-la dans un projet sans facturation : elle demeure gratuite. Les photographies sont envoyées à Google, ainsi que le titre et l’auteur des ouvrages dont le genre est incertain ; votre clé est conservée sur cet appareil et, si vous l’avez activée, dans votre sauvegarde Google Drive.',
     geminiCreate: 'Créer une clé sur Google AI Studio',
     geminiChecking: 'Vérification auprès de Google…',
     geminiValid: 'Clé enregistrée : Google l’accepte. Les couvertures photographiées vont être lues par Gemini.',
@@ -1206,7 +1229,7 @@ export const fr = {
     geminiRemoved: 'Clé supprimée : les couvertures sont de nouveau lues par OpenRouter, si une clé OpenRouter est enregistrée.',
     openRouterLabel: 'Clé OpenRouter',
     openRouterDetail:
-      'Les couvertures photographiées des ouvrages à compléter sont lues par un modèle gratuit d’OpenRouter : titre, auteur, éditeur ; cinquante lectures par jour au plus. Seules les photographies sont envoyées ; les fournisseurs des modèles gratuits peuvent les conserver.',
+      'Les couvertures photographiées des ouvrages à compléter sont lues par un modèle gratuit d’OpenRouter : titre, auteur, éditeur ; cinquante lectures par jour au plus. Les photographies sont envoyées à Google, ainsi que le titre et l’auteur des ouvrages dont le genre est incertain ; les fournisseurs des modèles gratuits peuvent les conserver.',
     openRouterConnect: 'Connecter OpenRouter',
     openRouterConnectHint:
       'Créez un compte gratuit ou connectez-vous, puis acceptez : la clé arrive d’elle-même. Autorisez ensuite les modèles gratuits dans les paramètres de confidentialité d’OpenRouter.',
@@ -1295,6 +1318,7 @@ export const fr = {
       addedAt: 'Ajouté le',
       note: 'Remarque',
       price: 'Prix d’achat',
+      genre: 'Genre',
     },
     statusRead: 'Lu',
     statusToRead: 'À lire',

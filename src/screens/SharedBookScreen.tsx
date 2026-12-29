@@ -7,6 +7,7 @@ import { PinIcon } from '../components/icons';
 import { db } from '../db/db';
 import type { SharedPlace } from '../db/schema';
 import { useLiveQuery } from '../db/useLiveQuery';
+import { genreOf } from '../genres/genres';
 import { routeHref } from '../router';
 import { seriesOf } from '../series/series';
 import { sharedPlaceIndex } from '../sharing/sharedLibrary';
@@ -51,6 +52,7 @@ export function SharedBookScreen({ fileId, bookId }: { fileId: string; bookId: s
   const copies = contents.copies.filter((copy) => copy.bookId === book.id).sort((a, b) => a.addedAt - b.addedAt);
   const details = [book.publisher, book.year ? String(book.year) : undefined].filter(Boolean).join(' · ');
   const series = seriesOf(book);
+  const genre = genreOf(book);
 
   return (
     <main class="screen">
@@ -69,6 +71,7 @@ export function SharedBookScreen({ fileId, bookId }: { fileId: string; bookId: s
               </p>
             )}
             {details && <p class="book__details">{details}</p>}
+            {genre && <p class="book__details">{fr.genres.named(fr.genres.names[genre])}</p>}
             {book.isbn13 && <p class="book__isbn mono">{book.isbn13}</p>}
           </div>
         </div>

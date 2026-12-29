@@ -4,6 +4,8 @@
 // key the user creates and enters in the Paramètres (kept on the device, never in the repository),
 // 50 free requests a day. The photograph alone is sent; the providers of free models may keep it.
 
+import { GENRE_HINTS, GENRES, isGenre, type Genre } from '../genres/genres';
+
 const API = 'https://openrouter.ai/api/v1';
 const TIMEOUT_MS = 45_000;
 
@@ -54,6 +56,8 @@ export interface ReadCover {
   publisher?: string;
   seriesName?: string;
   seriesIndex?: number;
+  /** Among the genres of the list, or none (lot 19). */
+  genre?: Genre;
 }
 
 /** What is asked of the model reading a cover: OpenRouter's, or Gemini's (src/metadata/gemini.ts). */
@@ -63,12 +67,14 @@ export const COVER_PROMPT = [
   '- title: the title of the book, without the series name when the series is printed apart, without the name of the collection;',
   '- authors: the authors credited (for a comic, the writer and the artist), each as « First name Last name », without « par » or « de »;',
   '- publisher: the publisher or the collection printed on the cover (« Folio », « Le Livre de Poche », « Casterman »), or an empty string;',
-  '- series and volume: the series and the volume number if the book belongs to one, or an empty string and 0.',
+  '- series and volume: the series and the volume number if the book belongs to one, or an empty string and 0;',
+  '- genre: the genre of the book, from its cover and what you know of it, among these words only, or an empty string when unsure:',
+  ...GENRES.map((genre) => `  ${genre}: ${GENRE_HINTS[genre]};`),
   'Use the usual capitalization of a French library catalogue, not capitals only: « Le Lotus bleu », « Antoine de Saint-Exupéry ».',
-  'Write only what can be read on the photograph; leave a field empty rather than guess.',
+  'Except for the genre, write only what can be read on the photograph; leave a field empty rather than guess.',
   'If the photograph shows no book, or nothing legible, set isBook to false and leave the title empty.',
   'Answer with this JSON object only, without any other text:',
-  '{"isBook": true, "title": "", "authors": [], "publisher": "", "series": "", "volume": 0}',
+  '{"isBook": true, "title": "", "authors": [], "publisher": "", "series": "", "volume": 0, "genre": ""}',
 ].join('\n');
 
 export function coverRequest(model: string, jpegBase64: string): unknown {
@@ -123,6 +129,7 @@ export function parseCoverText(written: string): ReadCover | undefined {
   if (series) cover.seriesName = series;
   const volume = typeof answer.volume === 'string' ? Number(answer.volume) : answer.volume;
   if (series && typeof volume === 'number' && Number.isInteger(volume) && volume > 0) cover.seriesIndex = volume;
+  if (isGenre(answer.genre)) cover.genre = answer.genre;
   return cover;
 }
 

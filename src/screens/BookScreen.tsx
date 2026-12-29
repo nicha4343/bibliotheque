@@ -24,6 +24,9 @@ import { Sheet } from '../components/Sheet';
 import { db } from '../db/db';
 import type { Book, Copy, Id, Loan } from '../db/schema';
 import { getSettings } from '../db/settings';
+import { GenreButton } from '../genres/GenreButton';
+import { GenreChoice } from '../genres/GenreChoice';
+import { genreOf } from '../genres/genres';
 import { useLiveQuery } from '../db/useLiveQuery';
 import { LendSheet } from '../loans/LendSheet';
 import { isActive, loanState, loanStateText, returnLoan } from '../loans/loans';
@@ -170,6 +173,15 @@ export function BookScreen({ bookId }: { bookId: string }) {
             {details && <p class="book__details">{details}</p>}
             {book.price !== undefined && <p class="book__details">{fr.book.price(formatPrice(book.price))}</p>}
             {book.isbn13 && <p class="book__isbn mono">{book.isbn13}</p>}
+            <GenreButton
+              value={genreOf(book)}
+              onChange={(genre) => {
+                // The user's choice, « Sans genre » included, is never replaced by a source.
+                void updateBook(book.id, { genre, genreChosen: true }).then(() => {
+                  setMessage(fr.book.saved);
+                });
+              }}
+            />
             <span class={book.cover ? (book.cover.source === 'user' ? 'tag tag--pending' : 'tag tag--accent') : 'tag'}>
               {coverBadge(book)}
             </span>
@@ -526,7 +538,7 @@ function CoverSheet({ book, onCamera, onMessage, onClose }: CoverSheetProps) {
   );
 }
 
-/** « Modifier »: title, authors, publisher, year. */
+/** « Modifier »: title, authors, publisher, year, series, genre, price. */
 function EditSheet({ book, onSaved, onClose }: { book: Book; onSaved: (message: string) => void; onClose: () => void }) {
   const [title, setTitle] = useState(book.title);
   const [authors, setAuthors] = useState(joinAuthors(book.authors));
@@ -535,6 +547,7 @@ function EditSheet({ book, onSaved, onClose }: { book: Book; onSaved: (message: 
   const initialSeries = seriesOf(book);
   const [series, setSeries] = useState(initialSeries?.name ?? '');
   const [volume, setVolume] = useState(initialSeries?.index === undefined ? '' : String(initialSeries.index));
+  const [genre, setGenre] = useState(genreOf(book));
   const [price, setPrice] = useState(book.price === undefined ? '' : formatCsvPrice(book.price));
   const [submitted, setSubmitted] = useState(false);
   const seriesNames = useLiveQuery<string[]>(async () => (await loadSeriesGroups()).map((group) => group.name), [], []);
@@ -561,6 +574,11 @@ function EditSheet({ book, onSaved, onClose }: { book: Book; onSaved: (message: 
     if (seriesName !== (initialSeries?.name ?? '') || seriesIndex !== initialSeries?.index) {
       changes.seriesName = seriesName;
       changes.seriesIndex = seriesIndex;
+    }
+    // The user's choice, « Sans genre » included, is never replaced by a source.
+    if (genre !== genreOf(book)) {
+      changes.genre = genre;
+      changes.genreChosen = true;
     }
     await updateBook(book.id, changes);
     onSaved(fr.book.saved);
@@ -686,6 +704,7 @@ function EditSheet({ book, onSaved, onClose }: { book: Book; onSaved: (message: 
           {fr.book.seriesHint}
         </p>
         {submitted && volumeInvalid && <p class="field__error">{fr.book.volumeInvalid}</p>}
+        <GenreChoice id="edit-genre" value={genre} onChange={setGenre} />
         <div class="field">
           <label class="field__label" for="edit-price">
             {fr.book.priceLabel}

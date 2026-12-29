@@ -17,12 +17,15 @@ import { Screen } from '../components/Screen';
 import { db } from '../db/db';
 import type { SharedPlace } from '../db/schema';
 import { useLiveQuery } from '../db/useLiveQuery';
+import { GenreFilter } from '../genres/GenreFilter';
 import {
   firstPresentCopy,
+  matchesGenre,
   matchesPlace,
   matchesQuery,
   matchesStatus,
   toEntries,
+  type GenreFilter as GenreValue,
   type LibraryEntry,
   type StatusFilter,
 } from '../library/filter';
@@ -83,11 +86,12 @@ async function loadLibrary(): Promise<LibraryData> {
 interface Filters {
   query: string;
   place: PlaceValue;
+  genre: GenreValue;
   status: StatusFilter;
 }
 
 // Kept while the app is open: coming back from a book sheet finds the same list.
-let savedFilters: Filters = { query: '', place: ALL_PLACES, status: 'all' };
+let savedFilters: Filters = { query: '', place: ALL_PLACES, genre: 'all', status: 'all' };
 
 const PAGE_SIZE = 150;
 
@@ -124,18 +128,24 @@ export function LibraryScreen() {
     const place = placeFilter(placeValue, places);
     return entries.filter((entry) => matchesPlace(entry, place) && matchesQuery(entry, filters.query));
   }, [entries, places, placeValue, filters.query]);
-  const shown = byPlaceAndQuery.filter((entry) => matchesStatus(entry, filters.status));
-  const filtered = filters.query.trim() !== '' || placeValue !== ALL_PLACES || filters.status !== 'all';
-  // The numbers of the place filter: the search and the reading status chosen, in each place.
-  const byQueryAndStatus = useMemo(
-    () => entries.filter((entry) => matchesQuery(entry, filters.query) && matchesStatus(entry, filters.status)),
-    [entries, filters.query, filters.status],
+  const exceptStatus = byPlaceAndQuery.filter((entry) => matchesGenre(entry, filters.genre));
+  const shown = exceptStatus.filter((entry) => matchesStatus(entry, filters.status));
+  const filtered = filters.query.trim() !== '' || placeValue !== ALL_PLACES || filters.genre !== 'all' || filters.status !== 'all';
+  // The numbers of the place filter: the search, the genre and the reading status chosen, in each place.
+  const exceptPlace = useMemo(
+    () =>
+      entries.filter(
+        (entry) => matchesQuery(entry, filters.query) && matchesGenre(entry, filters.genre) && matchesStatus(entry, filters.status),
+      ),
+    [entries, filters.query, filters.genre, filters.status],
   );
   const countOf = (value: PlaceValue) => {
     if (!places) return 0;
     const place = placeFilter(value, places);
-    return byQueryAndStatus.filter((entry) => matchesPlace(entry, place)).length;
+    return exceptPlace.filter((entry) => matchesPlace(entry, place)).length;
   };
+  const countOfGenre = (genre: GenreValue) =>
+    byPlaceAndQuery.filter((entry) => matchesStatus(entry, filters.status) && matchesGenre(entry, genre)).length;
 
   const total = data?.entries.length;
   const subtitle = total === undefined ? undefined : filtered ? fr.library.results(shown.length) : fr.library.summary(total);
@@ -277,13 +287,23 @@ export function LibraryScreen() {
               >
                 {label}{' '}
                 <span class="chip__count">
-                  {formatNumber(byPlaceAndQuery.filter((entry) => matchesStatus(entry, id)).length)}
+                  {formatNumber(exceptStatus.filter((entry) => matchesStatus(entry, id)).length)}
                 </span>
               </button>
             ))}
           </div>
 
-          {shown.length > 1 && <SortChoice value={order} onChange={setOrder} />}
+          <div class="list-options">
+            <GenreFilter
+              entries={entries}
+              value={filters.genre}
+              onChange={(genre) => {
+                update({ genre });
+              }}
+              countOf={countOfGenre}
+            />
+            {shown.length > 1 && <SortChoice value={order} onChange={setOrder} />}
+          </div>
 
           {shown.length === 0 ? (
             <EmptyState

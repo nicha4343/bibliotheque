@@ -4,7 +4,7 @@ import bnfXml from './fixtures/bnf.xml?raw';
 import googleBooksJson from './fixtures/googleBooks.json';
 import openLibraryJson from './fixtures/openLibrary.json';
 import { bookshopCandidates } from './covers';
-import { completeBook, mergeRecords } from './merge';
+import { bookFieldsFromMetadata, completeBook, mergeRecords } from './merge';
 import { googleBooksPause, nextPacificMidnight, SearchUnavailable, searchMetadata, setSourcePacing } from './search';
 import { parseBnf, parseGoogleBooks, parseOpenLibrary, sourceUrl, type SourceRecord } from './sources';
 
@@ -46,6 +46,7 @@ describe('analyse des sources', () => {
       year: 1972,
       language: 'fr',
       isbn10: '2070360423',
+      genreClues: { collections: ['Folio'], publishers: ['Gallimard'], audience: 'adult', year: 1972 },
     });
   });
 
@@ -102,6 +103,35 @@ describe('fusion', () => {
     };
     expect(completeBook(book, mergeRecords(ISBN, [bnf]))).toEqual({ authors: ['Albert Camus'], year: 1972 });
     expect(completeBook({ ...book, authors: ['A. Camus'], year: 1947 }, mergeRecords(ISBN, [bnf]))).toBeUndefined();
+  });
+});
+
+describe('genre', () => {
+  const book: Book = { id: 'b', isbn13: ISBN, title: 'La Peste', authors: ['Albert Camus'], year: 1972, tags: [], createdAt: 0, updatedAt: 0 };
+  const google: SourceRecord = { provider: 'googleBooks', title: 'La peste', genreClues: { subjects: ['Fiction'] } };
+  const bnf: SourceRecord = { provider: 'bnf', title: 'La Peste', genreClues: { bnf: ['803'], collections: ['Folio / Policier'] } };
+
+  it('est jugé sur l’ensemble des sources, et non sur la première à répondre', () => {
+    expect(mergeRecords(ISBN, [google]).genre).toBe('literature');
+    expect(mergeRecords(ISBN, [google, bnf]).genre).toBe('crime');
+    // The first answer creates the notice: its genre waits for the others.
+    expect(bookFieldsFromMetadata(mergeRecords(ISBN, [google]))).not.toHaveProperty('genre');
+  });
+
+  it('complète une notice, sans jamais remplacer celui que l’utilisateur a choisi', () => {
+    const metadata = mergeRecords(ISBN, [bnf]);
+    expect(completeBook(book, metadata)).toEqual({ genre: 'crime' });
+    expect(completeBook({ ...book, genre: 'literature' }, metadata)).toBeUndefined();
+    expect(completeBook({ ...book, genreChosen: true }, metadata)).toBeUndefined();
+    // Taken off the list since.
+    expect(completeBook({ ...book, genre: 'western' }, metadata)).toEqual({ genre: 'crime' });
+  });
+
+  it('est lu dans les réponses de Google Books et d’Open Library', () => {
+    expect(parseGoogleBooks({ items: [{ volumeInfo: { title: 'T', categories: ['Cooking'] } }] })?.genreClues).toEqual({ subjects: ['Cooking'] });
+    expect(
+      parseOpenLibrary({ 'ISBN:1': { title: 'T', subjects: [{ name: 'Science fiction' }], classifications: { dewey_decimal_class: ['813'] } } })?.genreClues,
+    ).toEqual({ subjects: ['Science fiction'], dewey: ['813'] });
   });
 });
 

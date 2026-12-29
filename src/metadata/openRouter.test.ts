@@ -59,6 +59,13 @@ describe('lecture des couvertures par OpenRouter', () => {
     expect(parseCoverAnswer({ choices: [{ message: { content: 'Je ne peux pas lire cette image.' } }] })).toBeUndefined();
   });
 
+  it('ne retient le genre proposé que s’il appartient à la liste', () => {
+    const read = (genre: string) => parseCoverAnswer({ choices: [{ message: { content: JSON.stringify({ isBook: true, title: 'Dune', authors: [], genre }) } }] });
+    expect(read('sciFi')?.genre).toBe('sciFi');
+    expect(read('western')).toEqual({ title: 'Dune', authors: [] });
+    expect(read('')).toEqual({ title: 'Dune', authors: [] });
+  });
+
   it('passe au modèle suivant quand le premier est surchargé ou répond autre chose que le JSON demandé', async () => {
     const { fetchImpl, asked } = openRouter(
       () => new Response('{"error": {"message": "Provider returned error", "code": 429}}', { status: 429 }),

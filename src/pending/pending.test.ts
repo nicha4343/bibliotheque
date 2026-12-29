@@ -56,7 +56,8 @@ describe('boîte « À compléter »', () => {
 
   it('garde l’ISBN inconnu dans la notice saisie à la main', async () => {
     const itemId = await unknownIsbnItem();
-    const bookId = await completeItem(itemId, { title: 'Carnet de randonnées', authors: [], publisher: 'Belvédère' }, shelf.id, database);
+    const bookId = await completeItem(itemId, { title: 'Carnet de randonnées', authors: [], publisher: 'Belvédère', genre: 'practical' }, shelf.id, database);
+    expect(await database.books.get(bookId ?? '')).toMatchObject({ genre: 'practical', genreChosen: true });
     expect((await database.books.get(bookId ?? ''))?.isbn13).toBe(ISBN);
   });
 

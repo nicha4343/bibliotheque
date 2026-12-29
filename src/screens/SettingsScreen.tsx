@@ -12,6 +12,7 @@ import type { BackupState, MetadataProvider, Settings } from '../db/schema';
 import { DEFAULT_SETTINGS, getSettings, updateSettings } from '../db/settings';
 import { getStorageProtection, type StorageProtection } from '../db/storage';
 import { useLiveQuery } from '../db/useLiveQuery';
+import { completeGenresSoon } from '../genres/completion';
 import { disableLoanNotifications, enableLoanNotifications } from '../loans/reminders';
 import { checkGeminiKey } from '../metadata/gemini';
 import { checkOpenRouterKey } from '../metadata/openRouter';
@@ -173,6 +174,7 @@ function GeminiKeyField({ saved }: { saved: string }) {
       }
       setMessage(fr.settings.geminiChecking);
       setMessage(GEMINI_CHECKS[await checkGeminiKey(key)]);
+      completeGenresSoon();
     } finally {
       setBusy(false);
     }

@@ -49,7 +49,7 @@ function sharedCover(cover: Cover | undefined): Cover | undefined {
 
 /** The notice as the guests see it. */
 function sharedBook(book: Book): Book {
-  const { price: _price, seriesCheckedAt: _checked, cover, ...rest } = book;
+  const { price: _price, seriesCheckedAt: _series, genreCheckedAt: _genre, genreAskedAt: _asked, genreChosen: _chosen, cover, ...rest } = book;
   const shared = sharedCover(cover);
   return shared ? { ...rest, cover: shared } : rest;
 }

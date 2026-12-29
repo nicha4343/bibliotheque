@@ -9,6 +9,7 @@ import { googleBooksKeyOf } from '../config';
 import type { Id, PendingItem } from '../db/schema';
 import { DEFAULT_SETTINGS, getSettings } from '../db/settings';
 import { useLiveQuery } from '../db/useLiveQuery';
+import { genreOf } from '../genres/genres';
 import { awaitsReading, coverKeyRefused, coverReadingKey, coverReadingPause, currentReading, readsWithGemini } from '../pending/coverReading';
 import {
   confirmReading,
@@ -266,10 +267,12 @@ function PendingCard({ item, place, searching, reading, keyless, onRetry, onConf
   const kind = waiting ? fr.pending.kindWaiting : unknown ? fr.pending.kindUnknown : fr.pending.kindNoBarcode;
   const read = currentReading(item);
   const suggestion = read?.title ? read : undefined;
+  const genre = suggestion && genreOf(suggestion);
   const details = suggestion
     ? [
         suggestion.authors.join(', '),
         suggestion.publisher,
+        genre && fr.genres.names[genre],
         suggestion.seriesName && [suggestion.seriesName, suggestion.seriesIndex && fr.pending.volume(suggestion.seriesIndex)].filter(Boolean).join(', '),
       ]
         .filter(Boolean)

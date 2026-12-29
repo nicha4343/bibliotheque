@@ -8,6 +8,7 @@ import { applyImport, previewImport, type ImportPreview, type ImportResult } fro
 import { readLibraryFile, type FileFormat } from '../csv/read';
 import type { Id } from '../db/schema';
 import { useLiveQuery } from '../db/useLiveQuery';
+import { completeGenresSoon } from '../genres/completion';
 import { indexPlaces, loadPlaces, type PlaceIndex } from '../places/places';
 import { routeHref } from '../router';
 import { LocationPicker } from '../scan/LocationPicker';
@@ -94,7 +95,8 @@ export function ImportScreen() {
     try {
       const result = await applyImport(preview.newBooks, preview.needsShelf ? shelfId : undefined);
       setStep({ kind: 'done', result });
-      enrichBooks(result.searchableIds);
+      if (result.searchableIds.length > 0) enrichBooks(result.searchableIds);
+      else completeGenresSoon();
     } catch (error) {
       console.error(error);
       setStep({ kind: 'choose', error: fr.importFile.failed });

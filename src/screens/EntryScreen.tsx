@@ -6,6 +6,8 @@ import { db } from '../db/db';
 import type { Id, PendingItem } from '../db/schema';
 import { DEFAULT_SETTINGS, getSettings } from '../db/settings';
 import { useLiveQuery } from '../db/useLiveQuery';
+import { GenreChoice } from '../genres/GenreChoice';
+import { genreOf, type Genre } from '../genres/genres';
 import { awaitsReading, coverReadingKey, currentReading, preferCoverReading } from '../pending/coverReading';
 import { EditionSearch } from '../pending/EditionSearch';
 import { completeItem, joinAuthors, listPendingItems, parseAuthors, setItemPhoto } from '../pending/pending';
@@ -19,6 +21,7 @@ interface Draft {
   title: string;
   author: string;
   publisher: string;
+  genre?: Genre | undefined;
 }
 
 const EMPTY_DRAFT: Draft = { title: '', author: '', publisher: '' };
@@ -87,7 +90,12 @@ export function EntryScreen({ itemId }: { itemId?: string | undefined }) {
     setDraft((previous) =>
       previous.title || previous.author || previous.publisher
         ? previous
-        : { title: reading.title, author: joinAuthors(reading.authors), publisher: reading.publisher ?? '' },
+        : {
+            title: reading.title,
+            author: joinAuthors(reading.authors),
+            publisher: reading.publisher ?? '',
+            genre: previous.genre ?? genreOf(reading),
+          },
     );
   }, [item, reading]);
 
@@ -118,7 +126,7 @@ export function EntryScreen({ itemId }: { itemId?: string | undefined }) {
       const authors = parseAuthors(draft.author);
       // The series read on the cover goes with the title read, unless the title was changed.
       const series = reading && reading.title === draft.title.trim() ? { seriesName: reading.seriesName, seriesIndex: reading.seriesIndex } : {};
-      await completeItem(item.id, { title: draft.title, authors, publisher: draft.publisher, ...series }, shelfId ?? item.shelfId);
+      await completeItem(item.id, { title: draft.title, authors, publisher: draft.publisher, genre: draft.genre, ...series }, shelfId ?? item.shelfId);
       setSaved((value) => value + 1);
       advance();
     } finally {
@@ -174,7 +182,7 @@ export function EntryScreen({ itemId }: { itemId?: string | undefined }) {
       : item?.photoBlobId
         ? fr.entry.photoCaption
         : fr.entry.noPhotoCaption;
-  const field = (key: keyof Draft) => ({
+  const field = (key: 'title' | 'author' | 'publisher') => ({
     value: draft[key],
     onInput: (event: { currentTarget: HTMLInputElement }) => {
       const value = event.currentTarget.value;
@@ -259,7 +267,12 @@ export function EntryScreen({ itemId }: { itemId?: string | undefined }) {
           <EditionSearch
             key={item.id}
             onPick={(edition) => {
-              setDraft({ title: edition.title, author: joinAuthors(edition.authors), publisher: edition.publisher ?? '' });
+              setDraft((previous) => ({
+                title: edition.title,
+                author: joinAuthors(edition.authors),
+                publisher: edition.publisher ?? '',
+                genre: edition.genre ?? previous.genre,
+              }));
               setShowError(false);
             }}
             onNothing={(query) => {
@@ -318,6 +331,13 @@ export function EntryScreen({ itemId }: { itemId?: string | undefined }) {
               {...field('publisher')}
             />
           </div>
+          <GenreChoice
+            id="entry-genre"
+            value={draft.genre}
+            onChange={(genre) => {
+              setDraft((previous) => ({ ...previous, genre }));
+            }}
+          />
 
           <div class="entry__buttons">
             <button type="button" class="button button--secondary button--large" onClick={advance}>

@@ -1,3 +1,5 @@
+import type { Book } from '../db/schema';
+import { GENRE_HINTS, GENRES, isGenre, type Genre } from '../genres/genres';
 import { base64, COVER_PROMPT, parseCoverText, type KeyCheck, type ReadCover, type ReadOutcome } from './openRouter';
 
 // Reading of a cover photograph by Gemini Flash-Lite with the user's own key of Google AI Studio (lot 6,
@@ -16,35 +18,35 @@ export const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 
-export function geminiRequest(jpegBase64: string): unknown {
-  return {
-    contents: [
-      {
-        role: 'user',
-        parts: [{ text: COVER_PROMPT }, { inlineData: { mimeType: 'image/jpeg', data: jpegBase64 } }],
-      },
-    ],
-    generationConfig: { responseMimeType: 'application/json' },
-  };
-}
+const requestOf = (parts: unknown[]): unknown => ({
+  contents: [{ role: 'user', parts }],
+  generationConfig: { responseMimeType: 'application/json' },
+});
+
+export const geminiRequest = (jpegBase64: string): unknown =>
+  requestOf([{ text: COVER_PROMPT }, { inlineData: { mimeType: 'image/jpeg', data: jpegBase64 } }]);
 
 /** The answer of generateContent: the text of the first candidate, its thoughts left out. */
-export function parseGeminiAnswer(json: unknown): ReadCover | undefined {
-  if (!isObject(json) || !Array.isArray(json.candidates)) return undefined;
+function writtenBy(json: unknown): string {
+  if (!isObject(json) || !Array.isArray(json.candidates)) return '';
   const candidate: unknown = json.candidates[0];
   const parts = isObject(candidate) && isObject(candidate.content) && Array.isArray(candidate.content.parts) ? candidate.content.parts : [];
-  const written = parts
+  return parts
     .map((part: unknown) => (isObject(part) && part.thought !== true && typeof part.text === 'string' ? part.text : ''))
     .join('');
-  return parseCoverText(written);
 }
+
+export const parseGeminiAnswer = (json: unknown): ReadCover | undefined => parseCoverText(writtenBy(json));
 
 /** A refused key: unknown, revoked, or restricted to other APIs or sites. */
 const refusesKey = (status: number, body: string) =>
   status === 401 || status === 403 || (status === 400 && /api[_ ]?key/i.test(body));
 
-export async function readCoverWithGemini(photo: Blob, key: string, fetchImpl: typeof fetch = fetch.bind(globalThis)): Promise<ReadOutcome> {
-  const body = JSON.stringify(geminiRequest(await base64(photo)));
+type Answer<T> = { status: 'answered'; value: T } | { status: 'refused' | 'busy' | 'failed' };
+
+/** Asks the models one after the other, until one gives an answer that can be read. */
+async function ask<T>(request: unknown, key: string, parse: (json: unknown) => T | undefined, fetchImpl: typeof fetch): Promise<Answer<T>> {
+  const body = JSON.stringify(request);
   let busy = false;
   for (const model of GEMINI_MODELS) {
     let response: Response;
@@ -59,8 +61,8 @@ export async function readCoverWithGemini(photo: Blob, key: string, fetchImpl: t
       return { status: 'busy' };
     }
     if (response.ok) {
-      const cover = parseGeminiAnswer(await response.json().catch(() => undefined));
-      if (cover) return { status: 'read', cover };
+      const value = parse(await response.json().catch(() => undefined));
+      if (value !== undefined) return { status: 'answered', value };
       // No candidate, or not the JSON asked for: the other model may do better.
       continue;
     }
@@ -71,6 +73,49 @@ export async function readCoverWithGemini(photo: Blob, key: string, fetchImpl: t
   }
   return busy ? { status: 'busy' } : { status: 'failed' };
 }
+
+export async function readCoverWithGemini(photo: Blob, key: string, fetchImpl: typeof fetch = fetch.bind(globalThis)): Promise<ReadOutcome> {
+  const answer = await ask(geminiRequest(await base64(photo)), key, parseGeminiAnswer, fetchImpl);
+  return answer.status === 'answered' ? { status: 'read', cover: answer.value } : { status: answer.status };
+}
+
+type NamedBook = Pick<Book, 'title' | 'authors'>;
+
+/** The books are numbered: titles are too easily written back otherwise than they were given. */
+export const genresPrompt = (books: readonly NamedBook[]): string =>
+  [
+    'Here are books of a personal library, mostly French editions, one a line: number, title, authors.',
+    'Give the genre of each, among these words only:',
+    ...GENRES.map((genre) => `- ${genre}: ${GENRE_HINTS[genre]};`),
+    'Write an empty string when you do not know the book or are not sure: never guess from the title alone.',
+    'Answer with JSON only, one genre for each number: {"1": "", "2": ""}',
+    '',
+    ...books.map((book, index) => `${index + 1}. ${JSON.stringify(book.title)}, ${JSON.stringify(book.authors.join(', '))}`),
+  ].join('\n');
+
+/** The genre of each book, in their order; undefined when the model is not sure, or answers out of the list. */
+export function parseGenres(json: unknown, count: number): (Genre | undefined)[] | undefined {
+  let answer: unknown;
+  try {
+    answer = JSON.parse(writtenBy(json).replace(/^\s*```(?:json)?|```\s*$/g, ''));
+  } catch {
+    return undefined;
+  }
+  if (!isObject(answer) || Array.isArray(answer)) return undefined;
+  const genres = answer;
+  return Array.from({ length: count }, (_, index) => {
+    const genre = genres[String(index + 1)];
+    return isGenre(genre) ? genre : undefined;
+  });
+}
+
+/** Lot 19: only the titles and the authors are sent. */
+export const genresWithGemini = (
+  books: readonly NamedBook[],
+  key: string,
+  fetchImpl: typeof fetch = fetch.bind(globalThis),
+): Promise<Answer<(Genre | undefined)[]>> =>
+  ask(requestOf([{ text: genresPrompt(books) }]), key, (json) => parseGenres(json, books.length), fetchImpl);
 
 /** Lists the models with the key: free, and enough to tell a refused key. */
 export async function checkGeminiKey(key: string, fetchImpl: typeof fetch = fetch.bind(globalThis)): Promise<KeyCheck> {

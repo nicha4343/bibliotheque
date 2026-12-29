@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { db, type LibraryDatabase } from '../db/db';
 import type { Id } from '../db/schema';
 import { getSettings } from '../db/settings';
+import { completeGenresSoon } from '../genres/completion';
 import { attachAutoCover, completeFromMetadata, findMetadata } from '../scan/lookups';
 
 // Cover and missing fields of many notices searched in the background: after an import, or with
@@ -79,6 +80,7 @@ export function enrichBooks(bookIds: readonly Id[], database: LibraryDatabase = 
       }
     } finally {
       update({ running: false });
+      completeGenresSoon();
     }
   })();
 }

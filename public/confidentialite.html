@@ -23,7 +23,7 @@ a { color: #0f766e; }
 <main>
 <a class="back" href="./">‹ Ma bibliothèque</a>
 <h1>Règles de confidentialité</h1>
-<p class="date">Dernière mise à jour : 23 décembre 2026</p>
+<p class="date">Dernière mise à jour : 29 décembre 2026</p>
 
 <p>« Ma bibliothèque » est une application personnelle de catalogue d’ouvrages, publiée à l’adresse <a href="https://nicha4343.github.io/bibliotheque/">https://nicha4343.github.io/bibliotheque/</a>. Elle ne comporte ni compte, ni publicité, ni mesure d’audience, et ne dispose d’aucun serveur de données : seul un relais de connexion à Google, décrit ci-dessous, intervient dans la sauvegarde.</p>
 
@@ -35,6 +35,9 @@ a { color: #0f766e; }
 
 <h2>Lecture des couvertures photographiées</h2>
 <p>Cette lecture est facultative. Si vous avez enregistré une clé, la photographie d’une couverture, et elle seule, est envoyée pour en lire le titre, l’auteur et l’éditeur : à Google (API Gemini) avec votre clé Gemini personnelle, réservée aux personnes majeures, sinon à OpenRouter et au fournisseur du modèle gratuit choisi, qui peut la conserver. Ces services appliquent leurs propres règles de confidentialité.</p>
+
+<h2>Genre des ouvrages</h2>
+<p>Pour connaître le genre des ouvrages déjà catalogués, leur ISBN est envoyé une fois à la Bibliothèque nationale de France et à Open Library ; pour un ouvrage sans code-barres, son titre et son auteur sont envoyés une fois à la Bibliothèque nationale de France. Si vous avez enregistré une clé Gemini personnelle, le titre et l’auteur des ouvrages dont le genre demeure incertain sont aussi envoyés une fois à Google (API Gemini) ; sans cette clé, ils ne sont jamais envoyés à Google à cette fin.</p>
 
 <h2>Sauvegarde sur Google Drive</h2>
 <p>Cette sauvegarde est facultative. Si vous l’activez, l’application vous demande l’autorisation d’accéder au seul dossier de votre Google Drive réservé à ses propres données (autorisation « drive.appdata ») :</p>

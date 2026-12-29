@@ -96,6 +96,16 @@ describe('fichier de l’application', () => {
     expect(parsePrice('$12.99')).toBe(12.99);
     expect(parsePrice('')).toBeUndefined();
   });
+
+  it('relit le genre, comme un choix de l’utilisateur, et ignore un nom étranger à la liste', () => {
+    const result = read(['Titre;Genre', 'Le Lotus bleu;bandes dessinees', 'Noces;Western', 'Carnet;'].join('\r\n'));
+    if (!result.ok) throw new Error(result.error);
+    expect(result.books.map((book) => [book.fields.genre, book.fields.genreChosen])).toEqual([
+      ['comics', true],
+      [undefined, undefined],
+      [undefined, undefined],
+    ]);
+  });
 });
 
 describe('fichiers refusés', () => {

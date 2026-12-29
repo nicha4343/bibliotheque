@@ -13,6 +13,7 @@ import { App } from './app';
 import { startBackups } from './backup/backup';
 import { takeGoogleReturn } from './backup/google';
 import { requestPersistentStorage } from './db/storage';
+import { startGenreCompletion } from './genres/completion';
 import { startHistoryTracking } from './router';
 import { refreshLoanNotifications } from './loans/reminders';
 import { takeOpenRouterReturn } from './metadata/openRouterConnect';
@@ -35,6 +36,8 @@ startSharing(googleReturn);
 startLookups();
 // Series of the books already catalogued, asked once to the BnF.
 startSeriesCompletion();
+// Their genre, asked once to the BnF and Open Library (lot 19).
+startGenreCompletion();
 // Photographs of « À compléter » read by OpenRouter in the background, never during a scan (lot 6).
 startCoverReading();
 // ISBNs of « À compléter » put aside while a source did not answer, searched again at their time (lot 15).

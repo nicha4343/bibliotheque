@@ -8,7 +8,18 @@ import { Screen } from '../components/Screen';
 import { db } from '../db/db';
 import type { BackupError, Reading, SharedPlace } from '../db/schema';
 import { useLiveQuery } from '../db/useLiveQuery';
-import { firstPresentCopy, matchesPlace, matchesQuery, matchesStatus, toEntries, type LibraryEntry, type StatusFilter } from '../library/filter';
+import { GenreFilter } from '../genres/GenreFilter';
+import {
+  firstPresentCopy,
+  matchesGenre,
+  matchesPlace,
+  matchesQuery,
+  matchesStatus,
+  toEntries,
+  type GenreFilter as GenreValue,
+  type LibraryEntry,
+  type StatusFilter,
+} from '../library/filter';
 import { savedSortOrder, sortEntries } from '../library/order';
 import { ALL_PLACES, hasPlace, placeFilter, placeFilterLabel, placeFilterParts, type PlaceValue } from '../library/placeFilter';
 import { PlaceFilterSheet } from '../library/PlaceFilterSheet';
@@ -36,12 +47,13 @@ const ERROR_TEXTS: Record<BackupError, string> = {
 interface Filters {
   query: string;
   place: PlaceValue;
+  genre: GenreValue;
   status: StatusFilter;
 }
 
 // Kept while the app is open, place by place: coming back from a book finds the same list.
 const savedFilters = new Map<string, Filters>();
-const NO_FILTERS: Filters = { query: '', place: ALL_PLACES, status: 'all' };
+const NO_FILTERS: Filters = { query: '', place: ALL_PLACES, genre: 'all', status: 'all' };
 
 const PAGE_SIZE = 150;
 
@@ -228,17 +240,23 @@ function SharedBooks({ place, readings }: { place: SharedPlace; readings: Readin
     const filter = placeFilter(placeValue, places);
     return entries.filter((entry) => matchesPlace(entry, filter) && matchesQuery(entry, filters.query));
   }, [entries, places, placeValue, filters.query]);
-  const byQueryAndStatus = useMemo(
-    () => entries.filter((entry) => matchesQuery(entry, filters.query) && matchesStatus(entry, filters.status)),
-    [entries, filters.query, filters.status],
+  const exceptPlace = useMemo(
+    () =>
+      entries.filter(
+        (entry) => matchesQuery(entry, filters.query) && matchesGenre(entry, filters.genre) && matchesStatus(entry, filters.status),
+      ),
+    [entries, filters.query, filters.genre, filters.status],
   );
   if (!contents || !places) return null;
 
-  const shown = byPlaceAndQuery.filter((entry) => matchesStatus(entry, filters.status));
+  const exceptStatus = byPlaceAndQuery.filter((entry) => matchesGenre(entry, filters.genre));
+  const shown = exceptStatus.filter((entry) => matchesStatus(entry, filters.status));
   const countOf = (value: PlaceValue) => {
     const filter = placeFilter(value, places);
-    return byQueryAndStatus.filter((entry) => matchesPlace(entry, filter)).length;
+    return exceptPlace.filter((entry) => matchesPlace(entry, filter)).length;
   };
+  const countOfGenre = (genre: GenreValue) =>
+    byPlaceAndQuery.filter((entry) => matchesStatus(entry, filters.status) && matchesGenre(entry, genre)).length;
 
   return (
     <>
@@ -336,12 +354,22 @@ function SharedBooks({ place, readings }: { place: SharedPlace; readings: Readin
                 }}
               >
                 {label}{' '}
-                <span class="chip__count">{formatNumber(byPlaceAndQuery.filter((entry) => matchesStatus(entry, id)).length)}</span>
+                <span class="chip__count">{formatNumber(exceptStatus.filter((entry) => matchesStatus(entry, id)).length)}</span>
               </button>
             ))}
           </div>
 
-          {shown.length > 1 && <SortChoice value={order} onChange={setOrder} />}
+          <div class="list-options">
+            <GenreFilter
+              entries={entries}
+              value={filters.genre}
+              onChange={(genre) => {
+                update({ genre });
+              }}
+              countOf={countOfGenre}
+            />
+            {shown.length > 1 && <SortChoice value={order} onChange={setOrder} />}
+          </div>
 
           {shown.length === 0 ? (
             <EmptyState icon={<SearchIcon size={40} />} title={fr.library.noMatchTitle} />
