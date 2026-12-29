@@ -24,12 +24,13 @@ import {
   matchesStatus,
   toEntries,
   type LibraryEntry,
-
   type StatusFilter,
 } from '../library/filter';
 import { dueLoans, markDueLoansSeen, unseenDueLoans } from '../loans/loans';
+import { savedSortOrder, sortEntries } from '../library/order';
 import { ALL_PLACES, hasPlace, placeFilter, placeFilterLabel, placeFilterParts, type PlaceValue } from '../library/placeFilter';
 import { PlaceFilterSheet } from '../library/PlaceFilterSheet';
+import { SortChoice } from '../library/SortChoice';
 import { loadPlaces, type PlaceIndex } from '../places/places';
 import { ROUTE_HASHES, routeHref } from '../router';
 import { seriesOf } from '../series/series';
@@ -101,13 +102,14 @@ const STATUS_FILTERS: { id: StatusFilter; label: string }[] = [
 export function LibraryScreen() {
   const data = useLiveQuery<LibraryData | undefined>(() => loadLibrary(), [], undefined);
   const [filters, setFilters] = useState<Filters>(savedFilters);
+  const [order, setOrder] = useState(savedSortOrder);
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [choosingPlace, setChoosingPlace] = useState(false);
 
   useEffect(() => {
     savedFilters = filters;
     setLimit(PAGE_SIZE);
-  }, [filters]);
+  }, [filters, order]);
 
   const update = (changes: Partial<Filters>) => {
     setFilters((current) => ({ ...current, ...changes }));
@@ -116,17 +118,18 @@ export function LibraryScreen() {
   const places = data?.places;
   // The place chosen may have been deleted meanwhile.
   const placeValue = places && !hasPlace(filters.place, places) ? ALL_PLACES : filters.place;
+  const entries = useMemo(() => (data ? sortEntries(data.entries, order) : []), [data, order]);
   const byPlaceAndQuery = useMemo(() => {
-    if (!data) return [];
-    const place = placeFilter(placeValue, data.places);
-    return data.entries.filter((entry) => matchesPlace(entry, place) && matchesQuery(entry, filters.query));
-  }, [data, placeValue, filters.query]);
+    if (!places) return [];
+    const place = placeFilter(placeValue, places);
+    return entries.filter((entry) => matchesPlace(entry, place) && matchesQuery(entry, filters.query));
+  }, [entries, places, placeValue, filters.query]);
   const shown = byPlaceAndQuery.filter((entry) => matchesStatus(entry, filters.status));
   const filtered = filters.query.trim() !== '' || placeValue !== ALL_PLACES || filters.status !== 'all';
   // The numbers of the place filter: the search and the reading status chosen, in each place.
   const byQueryAndStatus = useMemo(
-    () => (data ? data.entries.filter((entry) => matchesQuery(entry, filters.query) && matchesStatus(entry, filters.status)) : []),
-    [data, filters.query, filters.status],
+    () => entries.filter((entry) => matchesQuery(entry, filters.query) && matchesStatus(entry, filters.status)),
+    [entries, filters.query, filters.status],
   );
   const countOf = (value: PlaceValue) => {
     if (!places) return 0;
@@ -279,6 +282,8 @@ export function LibraryScreen() {
               </button>
             ))}
           </div>
+
+          {shown.length > 1 && <SortChoice value={order} onChange={setOrder} />}
 
           {shown.length === 0 ? (
             <EmptyState

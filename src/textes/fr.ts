@@ -142,6 +142,10 @@ export const fr = {
     loansDue: (value: number) => count(value, 'prêt arrivé à échéance', 'prêts arrivés à échéance'),
     lost: 'Déclaré perdu',
     filterLent: 'Prêtés',
+    /** Order of the list, above it. */
+    sort: 'Classer par',
+    sortTitle: 'Titre',
+    sortAuthor: 'Auteur',
     lentTo: (name: string) => `Prêté à ${name}`,
     series: 'Séries',
     lists: 'Listes',

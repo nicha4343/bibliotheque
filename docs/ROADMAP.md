@@ -230,6 +230,10 @@ Demandé par l'utilisateur le 12 décembre 2026, à la lecture du guide d'instal
 - [x] Clé Google Books de l'application limitée à son adresse (vérifié : acceptée depuis l'application, refusée depuis un autre site ou sans adresse), variable `GOOGLE_BOOKS_KEY` enregistrée
 - [ ] Essai sur téléphone : connexion à Google Drive par le relais, sauvegarde le lendemain (jeton renouvelé), « Connecter OpenRouter », recherche Google Books avec la clé de l'application, invitation d'un lieu partagé ouverte par un proche
 
+## Lot 19 — Classement par auteur et genres
+Proposé par un utilisateur le 29 décembre 2026, en deux commits indépendants : le classement, puis les genres.
+- [x] Classement de la bibliothèque et des lieux partagés par titre ou par auteur (`src/library/order.ts`, `SortChoice.tsx`), choix conservé sur l'appareil. Testé (`order.test.ts`)
+
 ## Plus tard
 - Synchronisation entre appareils (piste : Google Drive ; même mécanisme que l'écriture à plusieurs dans un lieu partagé)
 - Photographie d'une étagère entière : lecture des tranches par IA

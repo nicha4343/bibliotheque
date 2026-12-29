@@ -9,8 +9,10 @@ import { db } from '../db/db';
 import type { BackupError, Reading, SharedPlace } from '../db/schema';
 import { useLiveQuery } from '../db/useLiveQuery';
 import { firstPresentCopy, matchesPlace, matchesQuery, matchesStatus, toEntries, type LibraryEntry, type StatusFilter } from '../library/filter';
+import { savedSortOrder, sortEntries } from '../library/order';
 import { ALL_PLACES, hasPlace, placeFilter, placeFilterLabel, placeFilterParts, type PlaceValue } from '../library/placeFilter';
 import { PlaceFilterSheet } from '../library/PlaceFilterSheet';
+import { SortChoice } from '../library/SortChoice';
 import type { PlaceIndex } from '../places/places';
 import { navigate, routeHref } from '../router';
 import { leaveSharedPlace, refreshPlaceNow, reopenPlace, takeOpeningResult, type OpeningResult } from '../sharing/guest';
@@ -203,7 +205,9 @@ export function SharedPlaceScreen({ fileId }: { fileId: string }) {
 /** The books of the place, as in the library: search, place filter, reading status. */
 function SharedBooks({ place, readings }: { place: SharedPlace; readings: Reading[] }) {
   const { fileId, contents } = place;
-  const entries = useMemo(() => (contents ? toEntries(contents.books, contents.copies, [], readings) : []), [contents, readings]);
+  const [order, setOrder] = useState(savedSortOrder);
+  const byTitle = useMemo(() => (contents ? toEntries(contents.books, contents.copies, [], readings) : []), [contents, readings]);
+  const entries = useMemo(() => sortEntries(byTitle, order), [byTitle, order]);
   const places = useMemo(() => (contents ? sharedPlaceIndex(contents) : undefined), [contents]);
   const [filters, setFilters] = useState<Filters>(savedFilters.get(fileId) ?? NO_FILTERS);
   const [limit, setLimit] = useState(PAGE_SIZE);
@@ -212,7 +216,7 @@ function SharedBooks({ place, readings }: { place: SharedPlace; readings: Readin
   useEffect(() => {
     savedFilters.set(fileId, filters);
     setLimit(PAGE_SIZE);
-  }, [fileId, filters]);
+  }, [fileId, filters, order]);
 
   const update = (changes: Partial<Filters>) => {
     setFilters((current) => ({ ...current, ...changes }));
@@ -336,6 +340,8 @@ function SharedBooks({ place, readings }: { place: SharedPlace; readings: Readin
               </button>
             ))}
           </div>
+
+          {shown.length > 1 && <SortChoice value={order} onChange={setOrder} />}
 
           {shown.length === 0 ? (
             <EmptyState icon={<SearchIcon size={40} />} title={fr.library.noMatchTitle} />
