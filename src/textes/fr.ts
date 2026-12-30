@@ -1016,7 +1016,7 @@ export const fr = {
     someone: 'Un proche',
     settingsTitle: 'Partage en famille',
     settingsRow: 'Lieux partagés',
-    rowNone: 'Partagez un lieu avec vos proches, en consultation',
+    rowNone: 'Partagez un lieu avec vos proches, ou ouvrez une invitation reçue',
     rowSummary: (byYou: number, withYou: number) =>
       [
         byYou > 0 ? count(byYou, 'lieu partagé par vous', 'lieux partagés par vous') : '',
@@ -1042,6 +1042,11 @@ export const fr = {
     withYou: 'Partagés avec vous',
     sharedBy: (owner: string) => `Partagé par ${owner}`,
     ended: 'N’est plus partagé avec vous',
+    pasteLabel: 'Coller une invitation',
+    pasteHint:
+      'Collez le lien de l’invitation, ou le message entier. Sur iPhone, un lien touché dans un message s’ouvre dans Safari, et non dans l’application installée. Vous n’avez pas à connecter votre Google Drive pour consulter le lieu d’un proche.',
+    pasteOpen: 'Ouvrir l’invitation',
+    pasteMissing: 'Aucun lien d’invitation ne figure dans ce texte : copiez le message de votre proche, puis collez-le ici.',
     setupHint:
       'Vos proches ouvrent le lieu avec le sélecteur de fichiers de Google : dans votre projet Google Cloud, l’API « Google Picker » doit être activée, et l’autorisation « drive.file » déclarée parmi les accès aux données.',
 
@@ -1113,6 +1118,11 @@ export const fr = {
     open: 'Ouvrir avec Google',
     openOffline: 'Une connexion est nécessaire pour ouvrir le lieu la première fois.',
     invalid: 'Ce lien d’invitation est incomplet : demandez à la personne qui vous invite de vous l’envoyer de nouveau.',
+    copyForAppTitle: 'L’application est installée sur votre écran d’accueil ?',
+    copyForAppText:
+      'Ce lien s’est ouvert dans votre navigateur, dont les données sont séparées de celles de l’application installée. Pour y retrouver ce lieu, copiez l’invitation, ouvrez l’application depuis l’écran d’accueil, puis collez-la dans les Paramètres, « Lieux partagés ».',
+    copyForApp: 'Copier l’invitation',
+    copiedForApp: 'L’invitation est copiée : collez-la dans l’application, Paramètres, « Lieux partagés ».',
     ownPlace: 'Ce lieu est le vôtre : vous le partagez depuis ce téléphone.',
     consult: (place: string) => `Consulter « ${place} »`,
 

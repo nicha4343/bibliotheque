@@ -8,7 +8,8 @@ import { db } from '../db/db';
 import type { BackupState, SharedPlace, Site } from '../db/schema';
 import { useLiveQuery } from '../db/useLiveQuery';
 import { sortByOrder } from '../places/places';
-import { ROUTE_HASHES, routeHref } from '../router';
+import { navigate, ROUTE_HASHES, routeHref } from '../router';
+import { decodeInvitation, pastedInvitation } from '../sharing/invitation';
 import { loadSharedPlaces } from '../sharing/sharedLibrary';
 import { formatDate, fr } from '../textes/fr';
 
@@ -53,6 +54,56 @@ export function SharingNeeds({ state, returnTo }: { state: BackupState | undefin
         {fr.sharing.allow}
       </button>
     </div>
+  );
+}
+
+/** The link of an invitation, pasted: on the iPhone, a link touched in a message opens Safari, never the installed app. */
+function PasteInvitation() {
+  const [text, setText] = useState('');
+  const [error, setError] = useState('');
+
+  const open = async (event: Event) => {
+    event.preventDefault();
+    const payload = pastedInvitation(text);
+    if (payload && (await decodeInvitation(payload))) navigate('invitation', payload);
+    else setError(payload ? fr.sharing.invalid : fr.sharing.pasteMissing);
+  };
+
+  return (
+    <form class="card book-card" onSubmit={(event) => void open(event)} noValidate>
+      <div class="field">
+        <label class="field__label" for="invitation-link">
+          {fr.sharing.pasteLabel}
+        </label>
+        <textarea
+          id="invitation-link"
+          class="field__input"
+          rows={3}
+          inputMode="url"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck={false}
+          value={text}
+          aria-invalid={error !== ''}
+          aria-describedby="invitation-link-hint"
+          onInput={(event) => {
+            setText(event.currentTarget.value);
+            setError('');
+          }}
+        />
+        {error && (
+          <p class="field__error" role="alert">
+            {error}
+          </p>
+        )}
+        <p class="field__hint" id="invitation-link-hint">
+          {fr.sharing.pasteHint}
+        </p>
+      </div>
+      <button type="submit" class="button button--secondary button--large">
+        {fr.sharing.pasteOpen}
+      </button>
+    </form>
   );
 }
 
@@ -105,11 +156,11 @@ export function SharingScreen() {
         <SharingNeeds state={state} returnTo={ROUTE_HASHES.sharing} />
       )}
 
-      {withYou.length > 0 && (
-        <section class="section" aria-labelledby="with-you-title">
-          <h2 class="section__title" id="with-you-title">
-            {fr.sharing.withYou}
-          </h2>
+      <section class="section" aria-labelledby="with-you-title">
+        <h2 class="section__title" id="with-you-title">
+          {fr.sharing.withYou}
+        </h2>
+        {withYou.length > 0 && (
           <div class="card">
             {withYou.map((place) => (
               <a key={place.fileId} class="link-row link-row--detail" href={routeHref('sharedPlace', place.fileId)}>
@@ -123,8 +174,9 @@ export function SharingScreen() {
               </a>
             ))}
           </div>
-        </section>
-      )}
+        )}
+        <PasteInvitation />
+      </section>
     </Screen>
   );
 }

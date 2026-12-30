@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'preact/hooks';
+import { LinkIcon } from '../components/icons';
 import { Screen } from '../components/Screen';
 import { db } from '../db/db';
 import { useLiveQuery } from '../db/useLiveQuery';
 import { routeHref } from '../router';
 import { openInvitation } from '../sharing/guest';
-import { decodeInvitation, type Invitation } from '../sharing/invitation';
+import { decodeInvitation, inAppleBrowser, type Invitation } from '../sharing/invitation';
 import { fr } from '../textes/fr';
 
 interface InvitationData {
@@ -12,6 +13,39 @@ interface InvitationData {
   own: boolean;
   /** The place is already copied on this device. */
   opened: boolean;
+}
+
+/**
+ * On the iPhone, the link of the message opens Safari, whose data are apart from those of the app installed
+ * on the home screen: the invitation is copied here, then pasted in the app (« Partage en famille »).
+ */
+function CopyForApp() {
+  const [message, setMessage] = useState('');
+  const copy = () => {
+    navigator.clipboard.writeText(window.location.href).then(
+      () => {
+        setMessage(fr.sharing.copiedForApp);
+      },
+      () => {
+        setMessage(fr.sharing.linkFailed);
+      },
+    );
+  };
+  return (
+    <section class="card book-card" aria-labelledby="copy-for-app-title">
+      <h2 class="setting__label" id="copy-for-app-title">
+        {fr.sharing.copyForAppTitle}
+      </h2>
+      <p class="screen__intro">{fr.sharing.copyForAppText}</p>
+      <button type="button" class="button button--secondary button--large" onClick={copy}>
+        <LinkIcon size={20} />
+        {fr.sharing.copyForApp}
+      </button>
+      <p class="status-line" role="status">
+        {message}
+      </p>
+    </section>
+  );
 }
 
 /** The link sent by the owner of a place (lot 13): the place is opened once with Google's file picker. */
@@ -64,6 +98,7 @@ export function InvitationScreen({ payload }: { payload: string }) {
   return (
     <Screen title={fr.sharing.invitationTitle}>
       <p class="screen__intro">{fr.sharing.invitationText(owner, invitation.place)}</p>
+      {data && !data.own && inAppleBrowser() && <CopyForApp />}
       {data?.own ? (
         <p class="screen__intro">{fr.sharing.ownPlace}</p>
       ) : data?.opened ? (
