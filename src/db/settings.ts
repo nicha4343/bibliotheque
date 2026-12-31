@@ -15,6 +15,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   wishListName: '',
   openRouterKey: '',
   geminiKey: '',
+  geminiGenres: false,
 };
 
 /**

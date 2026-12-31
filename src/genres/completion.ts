@@ -14,7 +14,9 @@ import { genreFrom, mergeClues, type GenreClues } from './translate';
 // Genre of the books already in the library (lot 19), asked once to the BnF and to Open Library, which
 // both answer for ten books at a time. Google Books, which answers for one only and counts its requests,
 // is left to the scans. A book without a barcode is searched in the BnF by its title and its author. Then,
-// with the Gemini key of the user only, the books still without a genre, and the novels, are submitted to it. The genre chosen by the user, « Sans genre » included, is kept.
+// with the Gemini key of the user and only if they accepted it (Settings.geminiGenres), the books still
+// without a genre, and the novels, are submitted to it. The genre chosen by the user, « Sans genre »
+// included, is kept.
 
 const BATCH = 10;
 const PAUSE_MS = 1000;
@@ -168,7 +170,7 @@ const unsure = (book: Book) =>
 
 /**
  * The books the catalogues leave without a genre, or among the novels, are submitted once to Gemini, by
- * title and author, when the user entered a key of their own. Never during a scan. Returns how many
+ * title and author, when the user entered a key of their own and turned the option on. Never during a scan. Returns how many
  * genres were given; stops when Gemini refuses or is busy: the rest waits for the next start.
  */
 export async function askGenresToGemini(
@@ -176,11 +178,17 @@ export async function askGenresToGemini(
   fetchImpl: typeof fetch = fetch.bind(globalThis),
   pauseMs = GEMINI_PAUSE_MS,
 ): Promise<number> {
-  const key = (await getSettings(database)).geminiKey.trim();
-  if (!key) return 0;
+  // Read again before each request: the option may be turned off meanwhile.
+  const acceptedKey = async () => {
+    const { geminiKey, geminiGenres } = await getSettings(database);
+    return geminiGenres ? geminiKey.trim() : '';
+  };
+  if (!(await acceptedKey())) return 0;
   const books = (await database.books.toArray()).filter(unsure);
   let given = 0;
   for (let start = 0; start < books.length && !isScanning(); start += GEMINI_BATCH) {
+    const key = await acceptedKey();
+    if (!key) return given;
     const batch = books.slice(start, start + GEMINI_BATCH);
     const answer = await genresWithGemini(batch, key, fetchImpl);
     if (answer.status !== 'answered') return given;

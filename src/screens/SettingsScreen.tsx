@@ -167,7 +167,8 @@ function GeminiKeyField({ saved }: { saved: string }) {
     const key = draft.trim();
     setBusy(true);
     try {
-      await updateSettings({ geminiKey: key });
+      // Without a key, the option on the genres is hidden: it must be accepted again with the next one.
+      await updateSettings(key ? { geminiKey: key } : { geminiKey: '', geminiGenres: false });
       if (!key) {
         setMessage(fr.settings.geminiRemoved);
         return;
@@ -561,6 +562,16 @@ export function SettingsScreen() {
         <div class="card">
           <OpenRouterKeyField saved={settings.openRouterKey} />
           <GeminiKeyField saved={settings.geminiKey} />
+          {settings.geminiKey && (
+            <SwitchRow
+              label={fr.settings.geminiGenres}
+              detail={fr.settings.geminiGenresDetail}
+              checked={settings.geminiGenres}
+              onChange={(geminiGenres) => {
+                void updateSettings({ geminiGenres }).then(completeGenresSoon);
+              }}
+            />
+          )}
         </div>
       </section>
 

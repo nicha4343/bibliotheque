@@ -1230,7 +1230,10 @@ export const fr = {
     openRouterSection: 'Lecture des couvertures',
     geminiLabel: 'Clé Gemini personnelle',
     geminiDetail:
-      'Facultative, si OpenRouter ne répond plus. Réservée aux personnes majeures : Google exige d’avoir 18 ans. Avec votre propre clé de Google AI Studio, gratuite, les couvertures photographiées sont lues par Gemini, sur un quota réservé à votre compte Google, et non plus par les modèles gratuits d’OpenRouter, souvent saturés. Créez-la dans un projet sans facturation : elle demeure gratuite. Les photographies sont envoyées à Google, ainsi que le titre et l’auteur des ouvrages dont le genre est incertain ; votre clé est conservée sur cet appareil et, si vous l’avez activée, dans votre sauvegarde Google Drive.',
+      'Facultative, si OpenRouter ne répond plus. Réservée aux personnes majeures : Google exige d’avoir 18 ans. Avec votre propre clé de Google AI Studio, gratuite, les couvertures photographiées sont lues par Gemini, sur un quota réservé à votre compte Google, et non plus par les modèles gratuits d’OpenRouter, souvent saturés. Créez-la dans un projet sans facturation : elle demeure gratuite. Les photographies sont envoyées à Google ; le titre et l’auteur de vos ouvrages ne le sont que si vous activez « Préciser les genres avec Gemini », proposé une fois la clé enregistrée. Votre clé est conservée sur cet appareil et, si vous l’avez activée, dans votre sauvegarde Google Drive.',
+    geminiGenres: 'Préciser les genres avec Gemini',
+    geminiGenresDetail:
+      'Le titre et l’auteur des ouvrages sans genre ou rangés en « Littérature » sont envoyés une fois à Google, qui propose un genre plus précis, « Policier » par exemple. Les genres que vous avez choisis ne changent pas.',
     geminiCreate: 'Créer une clé sur Google AI Studio',
     geminiChecking: 'Vérification auprès de Google…',
     geminiValid: 'Clé enregistrée : Google l’accepte. Les couvertures photographiées vont être lues par Gemini.',

@@ -383,6 +383,8 @@ export interface Settings {
   openRouterKey: string;
   /** Clé Gemini of the user (Google AI Studio, empty: none), preferred to OpenRouter's for the covers. Kept on the device, and in the Google Drive backup like every setting. */
   geminiKey: string;
+  /** Lot 19: the user accepts that Gemini be given titles and authors to tell the genres; off by default, void without geminiKey. */
+  geminiGenres: boolean;
 }
 
 export const SETTINGS_KEY = 'app';

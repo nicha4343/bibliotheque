@@ -140,8 +140,29 @@ describe('genres demandés à Gemini', () => {
     expect(prompts).toHaveLength(0);
   });
 
-  it('ne concernent que les ouvrages sans genre et les romans, une seule fois', async () => {
+  it('ne le sont pas avec une clé seule : l’utilisateur doit l’avoir accepté', async () => {
     await updateSettings({ geminiKey: 'clé' }, database);
+    await add({ title: 'Pars vite et reviens tard' });
+    const { fetchImpl, prompts } = answering({ '1': 'crime' });
+    expect(await askGenresToGemini(database, fetchImpl, 0)).toBe(0);
+    expect(prompts).toHaveLength(0);
+  });
+
+  it('cessent dès que l’utilisateur désactive l’option, entre deux demandes', async () => {
+    await updateSettings({ geminiKey: 'clé', geminiGenres: true }, database);
+    await add(...Array.from({ length: 30 }, (_, index) => ({ title: `Roman ${index}` })));
+    const { fetchImpl, prompts } = answering({});
+    const disabling: typeof fetch = async (input, init) => {
+      const response = await fetchImpl(input, init);
+      await updateSettings({ geminiGenres: false }, database);
+      return response;
+    };
+    await askGenresToGemini(database, disabling, 0);
+    expect(prompts).toHaveLength(1);
+  });
+
+  it('ne concernent que les ouvrages sans genre et les romans, une seule fois', async () => {
+    await updateSettings({ geminiKey: 'clé', geminiGenres: true }, database);
     const [vargas, peste, album, choisi] = await add(
       { title: 'Pars vite et reviens tard', authors: ['Fred Vargas'], genre: 'literature' },
       { title: 'La Peste', genre: 'literature' },
@@ -164,7 +185,7 @@ describe('genres demandés à Gemini', () => {
   });
 
   it('attendent quand Gemini refuse la clé ou n’est pas disponible', async () => {
-    await updateSettings({ geminiKey: 'clé' }, database);
+    await updateSettings({ geminiKey: 'clé', geminiGenres: true }, database);
     const [book] = await add({ title: 'Pars vite et reviens tard' });
     for (const status of [403, 429]) {
       expect(await askGenresToGemini(database, () => Promise.resolve(new Response('', { status })), 0)).toBe(0);
