@@ -1239,7 +1239,7 @@ export const fr = {
     geminiRemoved: 'Clé supprimée : les couvertures sont de nouveau lues par OpenRouter, si une clé OpenRouter est enregistrée.',
     openRouterLabel: 'Clé OpenRouter',
     openRouterDetail:
-      'Les couvertures photographiées des ouvrages à compléter sont lues par un modèle gratuit d’OpenRouter : titre, auteur, éditeur ; cinquante lectures par jour au plus. Les photographies sont envoyées à Google, ainsi que le titre et l’auteur des ouvrages dont le genre est incertain ; les fournisseurs des modèles gratuits peuvent les conserver.',
+      'Les couvertures photographiées des ouvrages à compléter sont lues par un modèle gratuit d’OpenRouter : titre, auteur, éditeur ; cinquante lectures par jour au plus. Seules les photographies sont envoyées ; les fournisseurs des modèles gratuits peuvent les conserver.',
     openRouterConnect: 'Connecter OpenRouter',
     openRouterConnectHint:
       'Créez un compte gratuit ou connectez-vous, puis acceptez : la clé arrive d’elle-même. Autorisez ensuite les modèles gratuits dans les paramètres de confidentialité d’OpenRouter.',

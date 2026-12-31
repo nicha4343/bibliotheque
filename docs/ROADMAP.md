@@ -234,7 +234,7 @@ Demandé par l'utilisateur le 12 décembre 2026, à la lecture du guide d'instal
 
 ## Lot 19 — Classement par auteur et genres
 Proposé par un utilisateur le 29 décembre 2026, en deux commits indépendants : le classement, puis les genres.
-- [x] Classement de la bibliothèque et des lieux partagés par titre ou par auteur (`src/library/order.ts`, `SortChoice.tsx`), choix conservé sur l'appareil. Testé (`order.test.ts`)
+- [x] Classement de la bibliothèque et des lieux partagés par titre ou par auteur (`src/library/order.ts`, `SortChoice.tsx`), choix conservé sur l'appareil. Testé (`order.test.ts`). Papes et rois classés à leur nom, non à leur numéro (31 décembre 2026)
 - [x] Genres : liste unique (`src/genres/genres.ts`), traduction des codes et des mots des sources (`translate.ts`), ouvrages déjà catalogués complétés en arrière-plan, par leur titre et leur auteur sans code-barres (`completion.ts`), Gemini pour les autres avec la clé de l'utilisateur, genre proposé à la lecture des couvertures ; filtre, fiche, saisie, lieux partagés, CSV. Testé (`src/genres/*.test.ts`)
 - [ ] Essai sur un vrai téléphone
 

@@ -13,7 +13,9 @@ export interface AuthorKey {
 }
 
 /** « J. R. Ewing Jr. », « Alexandre Dumas fils »: not part of the family name. */
-const SUFFIX = /^(?:jr|sr|junior|senior|fils|pere|ii|iii|iv)\.?$/;
+const SUFFIX = /^(?:jr|sr|junior|senior|fils|pere)\.?$/;
+/** « Benoît XVI », « Louis XIV », « Martin Luther King III »: a number in capitals, up to XXXIX, not a name. */
+const NUMBER = /^(?=[XVI])X{0,3}(?:IX|IV|V?I{0,3})$/;
 /** « Rowling J. K. »: initials at the end are the first names of an inverted name. */
 const INITIALS = /^(?:\p{Lu}\.-?)+$/u;
 /** « La Fontaine », « Du Bellay », « le Carré »: always the beginning of the family name. */
@@ -35,7 +37,10 @@ export function authorKey(name: string): AuthorKey {
   const comma = clean.indexOf(',');
   if (comma > 0) return { family: words(clean.slice(0, comma)), given: letters(clean.slice(comma + 1)) };
 
-  const parts = clean.split(' ').filter((part, index) => index === 0 || !SUFFIX.test(foldText(part)));
+  const all = clean.split(' ');
+  const parts = all.filter((part, index) => index === 0 || !(SUFFIX.test(foldText(part)) || NUMBER.test(part)));
+  // A pope or a king: the number stands for the first name, so that « Pie X » and « Pie XII » stay apart.
+  if (parts.length === 1) return { family: words(parts[0] ?? ''), given: letters(all.slice(1).filter((part) => NUMBER.test(part)).join(' ')) };
   const inverted = parts.length > 1 && INITIALS.test(parts.at(-1) ?? '');
   if (inverted) {
     const first = parts.findIndex((part, index) => index > 0 && INITIALS.test(part));

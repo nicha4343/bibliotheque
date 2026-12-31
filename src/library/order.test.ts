@@ -54,6 +54,17 @@ describe('nom de famille d’un auteur', () => {
     expect(family('Victor Hugo (1802-1885)')).toBe('hugo');
     expect(authorKey('')).toEqual({ family: '', given: '' });
   });
+
+  it('classe un pape ou un roi à son nom, non à son numéro', () => {
+    expect(authorKey('Benoît XVI')).toEqual({ family: 'benoit', given: 'xvi' });
+    expect(authorKey('Jean-Paul II')).toEqual({ family: 'jean paul', given: 'ii' });
+    expect(family('Pie XII')).toBe('pie');
+    expect(family('Pie X')).toBe('pie');
+    expect(family('Louis XVIII')).toBe('louis');
+    expect(authorKey('Martin Luther King III')).toEqual({ family: 'king', given: 'martinluther' });
+    expect(family('Xi Jinping')).toBe('jinping');
+    expect(family('Jet Li')).toBe('li');
+  });
 });
 
 describe('classement de la bibliothèque', () => {
