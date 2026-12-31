@@ -7,7 +7,7 @@ import type { Book, Room, Shelf, Site } from '../db/schema';
 import { createRoom, createSite, deleteSite } from '../places/places';
 import { newBook, newCopy } from '../scan/session';
 import { cacheCovers, completeOpening, leaveSharedPlace, openInvitation, refreshSharedPlaces, sharedPhotoKey } from './guest';
-import { decodeInvitation, encodeInvitation, type Invitation } from './invitation';
+import { decodeInvitation, encodeInvitation, inAppleBrowser, pastedInvitation, type Invitation } from './invitation';
 import { invitationLink, inviteGuest, loadGuests, removeGuest, sharePlace, stopSharing, uploadSharedPlaces } from './owner';
 import { findSharedBook } from './sharedLibrary';
 import { contentsHash, decodeSharedFile, encodeSharedFile, placeContents, SHARED_FORMAT, type SharedFile } from './sharedFile';
@@ -221,6 +221,28 @@ describe('invitation', () => {
     const payload = await encodeInvitation(invitation);
     expect(await decodeInvitation(payload.slice(0, 20))).toBeUndefined();
     expect(await decodeInvitation('nimporte-quoi')).toBeUndefined();
+  });
+
+  it('se retrouve dans ce que l’invité colle : le lien seul ou le message entier', async () => {
+    const payload = await encodeInvitation(invitation);
+    const link = `https://nicha4343.github.io/bibliotheque/#/invitation/${payload}`;
+    expect(pastedInvitation(link)).toBe(payload);
+    expect(pastedInvitation(`  ${link}\n`)).toBe(payload);
+    expect(pastedInvitation(`Nicolas vous invite. Ouvrez ce lien sur votre téléphone :\n${link}\nÀ bientôt`)).toBe(payload);
+    expect(pastedInvitation(`Voici le lien (${link}).`)).toBe(payload);
+  });
+
+  it('ne se confond pas avec un autre texte ni un autre lien', () => {
+    expect(pastedInvitation('')).toBeUndefined();
+    expect(pastedInvitation('Bonjour')).toBeUndefined();
+    expect(pastedInvitation('https://nicha4343.github.io/bibliotheque/')).toBeUndefined();
+    expect(pastedInvitation('https://nicha4343.github.io/bibliotheque/#/souhaits/abc')).toBeUndefined();
+  });
+
+  it('se copie depuis le navigateur d’un iPhone, non depuis l’application installée ni un autre appareil', () => {
+    expect(inAppleBrowser({ standalone: false })).toBe(true);
+    expect(inAppleBrowser({ standalone: true })).toBe(false);
+    expect(inAppleBrowser({})).toBe(false);
   });
 });
 

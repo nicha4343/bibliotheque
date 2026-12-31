@@ -46,3 +46,16 @@ export async function decodeInvitation(payload: string): Promise<Invitation | un
     return undefined;
   }
 }
+
+/**
+ * Finds the invitation in what the guest pastes: the link alone, or the whole message it came in.
+ * An app installed on the iPhone's home screen never receives a link: iOS always opens it in Safari,
+ * whose data are apart from the app's.
+ */
+export const pastedInvitation = (text: string): string | undefined => /#\/invitation\/([\w-]+)/.exec(text)?.[1];
+
+/**
+ * The page is open in a browser of the iPhone or the iPad, not in the app installed on the home screen:
+ * `standalone` exists on Apple's devices only, and is true in the installed app.
+ */
+export const inAppleBrowser = (browser: object = navigator): boolean => 'standalone' in browser && browser.standalone === false;
